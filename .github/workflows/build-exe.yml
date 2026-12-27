@@ -1,0 +1,31 @@
+name: Build Windows EXE
+
+on:
+  push:
+    paths:
+      - "fasyfio.py"
+      - "fsf_icon_v2.ico"
+      - ".github/workflows/build-exe.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build FastFirstUniversal.exe
+        run: pyinstaller --onefile --windowed --icon=fsf_icon_v2.ico --name=FastFirstUniversal fasyfio.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: FastFirstUniversal-Windows
+          path: dist/FastFirstUniversal.exe

@@ -1,30 +1,119 @@
 """
 FastFirst Universal (FasyFio / ФэсиФё)
-Единая модульная утилита поверх окон:
-- Меню (≡), живой поиск (🔍), настройки (⚙): тема Светлая/Тёмная, прозрачность, поверх окон
-- Быстрый переводчик (Fast Translater):
-  * 16 языков + живой поиск языка с клавиатуры (двойной клик или кнопка 🔎)
-  * Автоперевод при вводе, определение языка исходного текста, обмен текстами (⇄)
-  * История последних 20 переводов
-  * Перевод выделенного текста из любой программы (Ctrl+Alt+C)
-- Быстрый кликер (Fast Clicker):
-  * Старт в режиме OFF, переключатель ON/OFF для каждой клавиши отдельно
-  * Профили кликера (переключение наборов биндов в 1 клик)
-  * Добавление, редактирование и удаление горячих клавиш
-  * Быстрая запись серии кликов (⏺ Запись → прокликать → Esc/Стоп → привязать к клавише)
-  * Переименование любого профиля (включая «Основной»)
-- FastAI (минималистичный ИИ):
-  * Только текстовое окно без лишних кнопок
-  * Слэш-команды: /help, /tr, /def, /simple, /tip, /clear
+Единая модульная утилита поверх окон (Windows, WinAPI / winreg / tkinter, без внешних зависимостей).
 
-Цветовая палитра с иконки FsF: серебристый фон, глубокий графит и мятный акцент.
-Работает на Windows (WinAPI через ctypes). Без внешних зависимостей.
+Журнал всех улучшений и обновлений (от малых до крупных):
+
+1. Интерфейс, навигация и общие настройки:
+   - Светлая тема FsF по умолчанию (серебристый фон, глубокий графит, мятный акцент) + тёмная тема
+   - Настройка прозрачности, режим «поверх окон», фирменная иконка fsf_icon_v2.ico
+   - Меню (≡) с разделёнными заголовком и подзаголовком (устранено наложение текста) и прокруткой колесом мыши
+   - Живой поиск модулей (🔍) по русским и английским названиям
+   - Переключатель языка интерфейса RU / EN без перезапуска (⚙ Настройки): меню, шапка, поиск,
+     настройки, FastAI, Быстрый браузер и Быстрый блокер
+   - Единый файл настроек fasyfio_config.json
+
+2. Быстрый переводчик (Fast Translater):
+   - 16 языков + живой поиск языка с клавиатуры (двойной клик или кнопка 🔎)
+   - Автоперевод при вводе (с задержкой), определение языка оригинала, обмен текстами (⇄)
+   - История последних 50 переводов с живым поиском
+   - Глобальные горячие клавиши: Ctrl+Alt+T (окно), Ctrl+Alt+C (перевод выделенного), Ctrl+Alt+V
+
+3. Быстрый кликер (Fast Clicker):
+   - Старт в режиме OFF, включение/выключение по RAlt, отдельный тумблер ON/OFF для каждой клавиши
+   - Профили кликера (+ создание, ✎ переименование любого профиля включая «Основной», ✕ с подтверждением)
+   - Экспорт и импорт профилей в JSON
+   - Добавление, редактирование и удаление горячих клавиш
+   - Быстрая запись серии кликов (⏺ Запись → прокликать → Esc/⏹ Стоп → привязать к клавише)
+
+4. FastAI (встроенный мини-ИИ, Ctrl+Alt+A, иконка ✦ в шапке):
+   - Двуязычный экран активации (RU + EN) со встроенными кнопками выбора языка до ввода ключа
+   - Автоматический показ списка возможностей (RU + EN) сразу после активации API-ключа
+   - Поддержка нескольких провайдеров с автоопределением по префиксу ключа:
+     Gemini (gemini-3.5-flash-lite), Groq, OpenAI, DeepSeek (deepseek-flash с vision), OpenRouter
+   - Два режима: «Облако (API)» и «Локальный (Ollama, qwen2.5:1.5b)» с полностью раздельными историями чатов
+   - Кнопки «Стоп» и «Очистить», восстановление зелёной подсветки активного режима при старте
+   - Поддержка фото и скриншотов (vision): кнопки «📎 Фото», «📋 Скрин», вставка Ctrl+V, команда /img
+     (чистый Python + 64-битный буфер обмена Windows без Pillow; работает в облачных API включая DeepSeek)
+   - Природные команды-действия:
+     * запуск программ и папок ([OPEN_APP]) с приоритетом ярлыков .lnk/.url над папками и точным
+       совпадением названий (исправлены запуск Telegram и выбор Transformice вместо Demo)
+     * создание файлов и папок на Рабочем столе или в ai_files/ ([SAVE_FILE], [CREATE_FOLDER])
+     * перемещение файлов с Рабочего стола / Загрузок / ai_files ([MOVE_FILE])
+     * закрытие одного или нескольких окон с подтверждением ([CLOSE_APP])
+     * поиск в интернете и открытие сайтов в мини-окне Быстрого браузера ([SEARCH], [OPEN_URL])
+     * запуск локальной музыки и видео из music/ и video/ ([PLAY_MUSIC], [PLAY_VIDEO])
+     * отключение/включение уведомлений Windows без подтверждения ([SILENCE: all|off|discord|telegram [мин]])
+   - Слэш-команды: /help, /tr, /def, /simple, /tip, /fix, /copy, /keys, /use, /key, /getkey,
+     /code, /steps, /explain, /pass, /ram, /disk, /battery, /ip, /find, /timer, /remind, /minall,
+     /log, /img, /mode, /model, /silence (с живыми кликабельными подсказками программ), /clear
+   - Обновлённый системный промпт: при вопросе «Что ты умеешь делать?» перечисляет все актуальные
+     функции, включая отключение уведомлений, скриншоты, мини-браузер, файлы и окна
+
+5. Быстрый браузер (Fast Browser):
+   - Единая строка адреса/поиска (Google / Яндекс / DuckDuckGo)
+   - Галочка открытия сайтов в отдельном мини-окне (Edge --app=<url>)
+   - Закладки (+ / ✕) и история последних 15 посещений
+
+6. Быстрый блокер (Fast Blocker):
+   - Отключение и включение всплывающих баннеров Windows (программы продолжают работать в фоне)
+   - Компактная верхняя панель без наложения текста («Уведомления: ВКЛ» / «Отключить все»)
+   - Таймер тишины: пресеты 15m, 30m, 1h, 2h + свой ввод времени в минутах/часах с кнопкой OK,
+     живой обратный отсчёт и кнопка отмены ✕
+   - Очищенный список отдельных программ (Discord, Telegram, Opera, Muse Hub и др.): исправлен баг
+     «App | App | App», скрыт системный шум (GUID, Defender, InputSwitch, immersivecontrolpanel)
+   - Короткие понятные подписи переключателей: ON / OFF
+   - Полный перевод RU / EN
+
+7. Другие модули:
+   - Быстрые заметки (Fast Notes), Быстрый буфер (Fast Clipboard), Быстрый плеер (Fast Media)
+
+8. Сборка и публикация:
+   - Настроен GitHub Actions workflow (.github/workflows/build-exe.yml) для сборки FastFirstUniversal.exe
+     в облаке без локальной настройки Python/PyInstaller
+   - Опубликован релиз v1.0-beta на GitHub
+
+9. Быстрый чат (Fast Chat) — локальный Telegram (2 личных аккаунта):
+   - Переименован из «Быстрое общение» в «Быстрый чат» (Fast Chat)
+   - Отдельный локальный модуль fastchatlocal.py (не загружается на GitHub) с сохранением сессий
+     tg_acc1.session и tg_acc2.session (Telethon / MTProto)
+   - Команды в FastAI: /send <1|2> <кому> | <текст> и /tgsetup, плюс запросы обычным текстом
+     с обязательным окном подтверждения перед отправкой
+   - Исправлено наследование FastChatModule(tk.Frame) для корректного открытия вкладки
+
+10. Крупное обновление FastAI (удобство, чаты и изображения):
+    - FastAI расположен в самом верху списка утилит (выше Быстрого переводчика): белая карточка
+      внутри слегка затемнённой полосы фона (без подписи «Закреплён»)
+    - До 5 чатов отдельно для «Облако (API)» и «Локальный (Ollama)» с переключением, созданием (+),
+      переименованием (✎) и очисткой каждого слота отдельно; своя память диалога в каждом чате
+    - Экспорт любого чата 1..5 в .txt / .md: кнопка «Экспорт», команда /export [1..5] [txt|md]
+      и голосовой/текстовый запрос ИИ ([EXPORT_CHAT: txt|md])
+    - Стрелка ↑ в поле ввода возвращает последний отправленный вопрос
+    - Кнопка «Копировать» рядом с «Фото» и «Скрин» копирует последний ответ ИИ в 1 клик
+    - Отправка до 5 скриншотов / фото одновременно с полоской живых миниатюр и крестиками ✕
+    - Автосжатие тяжёлых фото и скринов перед отправкой (> 220 КБ, при наличии Pillow)
+
+11. Исправления интерфейса и логики (28.12.2026):
+    - Быстрый кликер: строка профилей разделена на 2 компактных ряда (список + +/✎/✕ сверху,
+      «Экспорт»/«Импорт» снизу справа), кнопки больше не накладываются на узком окне
+    - Быстрый блокер: программы показывают зелёный ON только когда включены и общие уведомления
+      Windows, и сама программа; при общих ВЫКЛ все строки отображают OFF
+    - Меню FastAI: убрано слово «Закреплён» / «Pinned», карточка белая как остальные, а область
+      фона вокруг неё слегка затемнена
+    - Быстрый переводчик: код португальского языка изменён на «br» (для API MyMemory, Lingva и
+      DeepL сохранено внутреннее сопоставление br -> pt, чтобы перевод оставался корректным)
+    - FastAI (исправление ошибки экспорта): добавлен недостающий импорт from pathlib import Path,
+      а для необязательного Pillow добавлен # type: ignore[import-not-found] (чистый вывод Pylance)
+    - Быстрый блокер (сброс кэша и исправление повторного включения): при включении уведомлений
+      приложения параметр реестра Enabled теперь удаляется (как требует Windows 10/11), а не
+      перезаписывается в 1; также добавлен системный сигнал WM_SETTINGCHANGE
 """
 
 import ctypes
 from ctypes import wintypes
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -44,10 +133,23 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
+try:
+    import winreg
+except ImportError:
+    winreg = None
 import base64
 import mimetypes
 import struct
 import zlib
+import io
+import math
+import random
+import wave
+try:
+    import winsound
+except ImportError:
+    winsound = None
+
 
 # Windows: точные координаты DPI и отдельный ID приложения для иконки на панели задач
 if sys.platform == "win32":
@@ -69,7 +171,10 @@ if sys.platform == "win32":
 
 APP_FULL_NAME = "FastFirst Universal"
 APP_SHORT_NAME = "FasyFio"
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, "frozen", False):
+    APP_DIR = os.path.dirname(os.path.abspath(sys.executable))
+else:
+    APP_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(APP_DIR, "fasyfio_config.json")
 LEGACY_CLICKER_CONFIG = os.path.join(APP_DIR, "hotkeys_config.json")
 LOCAL_ICON_PATH = os.path.join(APP_DIR, "fsf_icon_v2.ico")
@@ -84,7 +189,7 @@ LANGUAGES = {
     "Испанский": "es",
     "Французский": "fr",
     "Итальянский": "it",
-    "Португальский": "pt",
+    "Португальский": "br",
     "Турецкий": "tr",
     "Арабский": "ar",
     "Китайский": "zh",
@@ -95,6 +200,8 @@ LANGUAGES = {
 }
 
 CODE_TO_LANG = {code: name for name, code in LANGUAGES.items()}
+CODE_TO_LANG.setdefault("pt", "Португальский")
+LANG_API_CODES = {"br": "pt"}
 ALL_LANG_NAMES = list(LANGUAGES.keys())
 MAX_HISTORY_ITEMS = 50
 
@@ -580,6 +687,7 @@ def _http_get_json(url: str, timeout: float = 4.5):
 
 
 def translate_with_fallbacks(text: str, target_code: str):
+    target_code = LANG_API_CODES.get(target_code, target_code)
     errors = []
 
     for source_code in ("autodetect", "en"):
@@ -1388,6 +1496,7 @@ class TranslatorModule(tk.Frame):
         self.app.root.clipboard_clear()
         self.app.root.clipboard_append(text)
         target_code = LANGUAGES.get(self._last_valid_lang, "ru")
+        target_code = LANG_API_CODES.get(target_code, target_code)
         q = urllib.parse.quote(text)
         webbrowser.open(f"https://www.deepl.com/translator#auto/{target_code}/{q}")
 
@@ -1628,52 +1737,58 @@ class ClickerModule(tk.Frame):
         self.coords_lbl = tk.Label(self.top, textvariable=self.coords_var, font=("Consolas", 8, "bold"))
         self.coords_lbl.pack(side="right")
 
-        # Строка профилей
+        # Строка профилей (2 компактных ряда, чтобы кнопки не накладывались на узком окне)
         self.prof_bar = tk.Frame(self, padx=10, pady=3)
         self.prof_bar.pack(fill="x")
-        self.prof_lbl = tk.Label(self.prof_bar, text="Профиль:", font=("Segoe UI", 8))
+
+        self.prof_row1 = tk.Frame(self.prof_bar)
+        self.prof_row1.pack(fill="x")
+        self.prof_lbl = tk.Label(self.prof_row1, text="Профиль:", font=("Segoe UI", 8))
         self.prof_lbl.pack(side="left", padx=(0, 5))
 
         self.profile_var = tk.StringVar(value=self.active_profile)
         self.profile_combo = ttk.Combobox(
-            self.prof_bar,
+            self.prof_row1,
             textvariable=self.profile_var,
             values=list(self.profiles.keys()),
             state="readonly",
             style="FsF.TCombobox",
-            width=16,
+            width=14,
             font=("Segoe UI", 8),
         )
-        self.profile_combo.pack(side="left")
+        self.profile_combo.pack(side="left", fill="x", expand=True)
         self.profile_combo.bind("<<ComboboxSelected>>", self._on_profile_changed)
 
         self.prof_add_btn = tk.Button(
-            self.prof_bar, text="+", command=self._add_profile,
+            self.prof_row1, text="+", command=self._add_profile,
             relief="flat", padx=6, pady=0, font=("Segoe UI", 8, "bold"), cursor="hand2",
         )
         self.prof_add_btn.pack(side="left", padx=(4, 0))
 
         self.prof_rename_btn = tk.Button(
-            self.prof_bar, text="✎", command=self._rename_profile,
+            self.prof_row1, text="✎", command=self._rename_profile,
             relief="flat", padx=5, pady=0, font=("Segoe UI", 8), cursor="hand2",
         )
         self.prof_rename_btn.pack(side="left", padx=(3, 0))
 
         self.prof_del_btn = tk.Button(
-            self.prof_bar, text="✕", command=self._delete_profile,
+            self.prof_row1, text="✕", command=self._delete_profile,
             relief="flat", padx=5, pady=0, font=("Segoe UI", 8), cursor="hand2",
         )
         self.prof_del_btn.pack(side="left", padx=(3, 0))
 
+        self.prof_row2 = tk.Frame(self.prof_bar)
+        self.prof_row2.pack(fill="x", pady=(3, 0))
+
         self.prof_imp_btn = tk.Button(
-            self.prof_bar, text="Импорт", command=self._import_profiles,
-            relief="flat", padx=5, pady=0, font=("Segoe UI", 7), cursor="hand2",
+            self.prof_row2, text="Импорт", command=self._import_profiles,
+            relief="flat", padx=8, pady=1, font=("Segoe UI", 7), cursor="hand2",
         )
-        self.prof_imp_btn.pack(side="right", padx=(3, 0))
+        self.prof_imp_btn.pack(side="right", padx=(4, 0))
 
         self.prof_exp_btn = tk.Button(
-            self.prof_bar, text="Экспорт", command=self._export_profiles,
-            relief="flat", padx=5, pady=0, font=("Segoe UI", 7), cursor="hand2",
+            self.prof_row2, text="Экспорт", command=self._export_profiles,
+            relief="flat", padx=8, pady=1, font=("Segoe UI", 7), cursor="hand2",
         )
         self.prof_exp_btn.pack(side="right")
 
@@ -2062,6 +2177,8 @@ class ClickerModule(tk.Frame):
         self.configure(bg=t["bg"])
         self.top.configure(bg=t["bg"])
         self.prof_bar.configure(bg=t["bg"])
+        self.prof_row1.configure(bg=t["bg"])
+        self.prof_row2.configure(bg=t["bg"])
         self.prof_lbl.configure(bg=t["bg"], fg=t["muted"])
         self.coords_lbl.configure(bg=t["bg"], fg=t["info"])
         self.canvas.configure(bg=t["bg"])
@@ -2315,7 +2432,36 @@ PROVIDER_NAMES = [FASTAI_PROVIDERS[pid]["name"] for pid in PROVIDER_IDS]
 NAME_TO_PROVIDER = {FASTAI_PROVIDERS[pid]["name"]: pid for pid in PROVIDER_IDS}
 
 FASTAI_API_URL = FASTAI_PROVIDERS["gemini"]["url"]
-MAX_CHAT_LOG = 30
+MAX_CHAT_LOG = 50
+MAX_AI_CHATS = 5
+MAX_AI_IMAGES = 5
+
+def compress_ai_image_bytes(img_bytes: bytes, mime: str, max_side: int = 1280, quality: int = 82) -> tuple[bytes, str]:
+    """Автосжатие тяжёлых фото/скринов перед отправкой (Pillow, если есть; иначе без изменений)."""
+    if len(img_bytes) <= 220_000:
+        return img_bytes, mime
+    try:
+        from PIL import Image  # type: ignore[import-not-found]
+        import io
+        im = Image.open(io.BytesIO(img_bytes))
+        w, h = im.size
+        if max(w, h) > max_side:
+            scale = max_side / float(max(w, h))
+            im = im.resize((max(1, int(w * scale)), max(1, int(h * scale))))
+        if im.mode in ('RGBA', 'P', 'LA'):
+            bg = Image.new('RGB', im.size, (255, 255, 255))
+            bg.paste(im.convert('RGBA'), mask=im.convert('RGBA').split()[-1])
+            im = bg
+        else:
+            im = im.convert('RGB')
+        buf = io.BytesIO()
+        im.save(buf, format='JPEG', quality=quality, optimize=True)
+        out = buf.getvalue()
+        if len(out) < len(img_bytes):
+            return out, 'image/jpeg'
+    except Exception:
+        pass
+    return img_bytes, mime
 
 FASTAI_SYSTEM_PROMPT = (
     "Ты FastAI — минималистичный помощник внутри утилиты FastFirst Universal на Windows. "
@@ -2324,12 +2470,29 @@ FASTAI_SYSTEM_PROMPT = (
     "Не называй себя Gemini, ChatGPT или другим продуктом — твоя роль только FastAI. "
     "Никогда не здоровайся (запрещены «Здравствуйте», «Привет», «Добрый день» в начале ответа) — сразу отвечай по делу. Отвечай кратко и ясно на русском языке (если не попросили другой). "
     "Если просят код или учёбу — пиши код с комментариями, разбивай решения на шаги, объясняй с примерами. "
+    "Если пользователь спрашивает «что ты умеешь делать?» / «what can you do?» или просит список возможностей, кратко и по пунктам перечисли ВСЕ свои актуальные функции: " 
+    "1) ответы на вопросы, переводы, объяснения простыми словами, код и проверка текста (/code, /fix, /steps, /explain, /tr, /def, /simple, /tip); "
+    "2) разбор скриншотов и фото (кнопки «Фото», «Скрин», Ctrl+V, /img — в режиме Облако/API); "
+    "3) отключение и включение всплывающих уведомлений Windows для всех программ или конкретных (например, Discord, Telegram), с таймером и без подтверждения (/silence или Быстрый блокер); "
+    "4) запуск программ и папок на компьютере; "
+    "5) создание папок и файлов, перемещение файлов с Рабочего стола и Загрузок; "
+    "6) закрытие одного или нескольких открытых окон (с подтверждением); "
+    "7) поиск в интернете и открытие сайтов в мини-окне Быстрого браузера; "
+    "8) запуск локальной музыки и видео из папок music/ и video/; "
+    "9) системные команды: /ram, /disk, /battery, /ip, /pass, /find, /timer, /remind, /minall, /copy, /log, /clear; "
+    "10) переключение между режимами «Облако (API)» и «Локальный (Ollama)» с раздельными историями чатов; "
+    "11) локальная отправка сообщений в Telegram с 1-го или 2-го личного аккаунта в модуле «Быстрый чат» (/send, /tgsetup — с подтверждением); "
+    "12) до 5 независимых чатов отдельно для Облака и Локального (создать +, переименовать ✎, очистить), со своей памятью диалога в каждом чате; "
+    "13) экспорт любого чата с 1 по 5 в .txt или .md (/export 1..5 [txt|md] или фразой «сохрани весь чат в md»); "
+    "14) стрелка ↑ в поле ввода для повтора последнего вопроса, кнопка «Копировать» для быстрого копирования ответа, до 5 скриншотов/фото сразу с миниатюрами и автосжатием. "
     "Разрешённые скрытые теги действий (белый список):\n"
     "- [OPEN_APP: название] — открыть программу на Windows\n"
     "- [SAVE_FILE: имя.расширение | содержимое] — сохранить файл в ai_files/ (если просят на рабочий стол — пиши [SAVE_FILE: desktop/имя.расширение | содержимое]). Точное имя файла из запроса не переводи (если попросили Super — пиши Super.txt). НЕ вызывай OPEN_APP для созданного файла.\n"
     "- [SEARCH: поисковый запрос] — найти реальные ссылки в интернете\n"
     "- [PLAY_MUSIC: имя_файла] — включить трек из папки music/\n"
-    "- [PLAY_VIDEO: имя_файла] — включить видео из папки video/\n- [CREATE_FOLDER: название] — создать папку на рабочем столе (или desktop/путь)\n- [MOVE_FILE: имя_файла | папка] — переместить файл с рабочего стола / ai_files / Загрузок в нужную папку\n- [CLOSE_APP: название1, название2] — закрыть одно или несколько открытых окон/программ (утилита сама спросит подтверждение)\n- [OPEN_URL: ссылка_или_запрос] — открыть сайт или поиск в мини-браузере\n"
+    "- [PLAY_VIDEO: имя_файла] — включить видео из папки video/\n- [CREATE_FOLDER: название] — создать папку на рабочем столе (или desktop/путь)\n- [MOVE_FILE: имя_файла | папка] — переместить файл с рабочего стола / ai_files / Загрузок в нужную папку\n- [CLOSE_APP: название1, название2] — закрыть одно или несколько открытых окон/программ (утилита сама спросит подтверждение)\n- [OPEN_URL: ссылка_или_запрос] — открыть сайт или поиск в мини-браузере\n- [SILENCE: all|off|discord|telegram [минуты]] — отключить или включить уведомления Windows (без подтверждения). Например: [SILENCE: all], [SILENCE: off], [SILENCE: discord], [SILENCE: telegram 30]\n"
+    "- [SEND_TG: 1|2 | получатель | текст] — отправить сообщение в Telegram через локальный модуль fastchatlocal.py (утилита сама спросит подтверждение перед отправкой)\n"
+    "- [EXPORT_CHAT: txt|md] — сохранить весь текущий чат в файл .txt или .md на Рабочем столе\n"
     "Никаких других тегов не выдумывай."
 )
 
@@ -2365,7 +2528,7 @@ FASTAI_WELCOME_CAPABILITIES = (
     "• Искать информацию в интернете и открывать сайты в Быстром браузере (мини-окно)\n"
     "• Запускать локальную музыку и видео из папок music/ и video/\n"
     "• Полезные команды: /ram, /disk, /battery, /ip, /pass, /find, /timer, /remind, /minall, /copy, /clear, /log\n"
-    "• Переключение режимов: «Облако (API)» и «Локальный (Ollama)» с раздельными историями чатов\n\n"
+    "• Отключать всплывающие уведомления всех программ или Discord/Telegram (/silence, без подтверждения)\n• Переключение режимов: «Облако (API)» и «Локальный (Ollama)» с раздельными историями чатов\n• Отправка сообщений в Telegram с 1-го или 2-го аккаунта (Быстрый чат, /send, /tgsetup)\n• До 5 чатов на Облако и 5 на Локальный, память в каждом чате, /export [1..5] [txt|md]\n• Стрелка ↑ (повтор вопроса), кнопка «Копировать», до 5 скринов с превью и автосжатием\n\n"
     "=== FastAI Activated! (English) ===\n"
     "I am FastAI, the built-in assistant inside FastFirst Universal for Windows.\n"
     "What I can do:\n"
@@ -2378,19 +2541,35 @@ FASTAI_WELCOME_CAPABILITIES = (
     "• Search the web and open sites inside Fast Browser (mini-window)\n"
     "• Play local music and video files from music/ and video/ folders\n"
     "• Utility commands: /ram, /disk, /battery, /ip, /pass, /find, /timer, /remind, /minall, /copy, /clear, /log\n"
-    "• Dual modes: 'Cloud (API)' and 'Local (Ollama)' with separate chat histories"
+    "• Mute popup notifications for all apps or Discord/Telegram (/silence, no confirmation)\n• Dual modes: 'Cloud (API)' and 'Local (Ollama)' with separate chat histories\n• Send Telegram messages from account 1 or 2 (Fast Chat, /send, /tgsetup)\n• Up to 5 chats per mode (Cloud & Local), per-chat memory, /export [1..5] [txt|md]\n• Up arrow (repeat prompt), Copy button, up to 5 screenshots with previews & auto-compress"
 )
 
 FASTAI_HELP_TEXT = (
-    "FastAI — минималистичный помощник (Ctrl + Alt + A).\n"
-    "Можно писать любой вопрос без слэша или команду:\n\n"
+    "FastAI — встроенный помощник FastFirst Universal (Ctrl + Alt + A).\n"
+    "Можно писать любой запрос обычным текстом (открой Telegram, создай папку, "
+    "отруби уведомления Discord на 30 минут, закрой окно и т.д.) или использовать команды:\n\n"
     "/help — показать эту справку\n"
+    "/silence <all|off|программа> [мин] — отключить/включить уведомления Windows (без подтверждения)\n"
+    "/send <1|2> <кому> | <текст> — отправить сообщение в Telegram (локально, с подтверждением)\n"
+    "/export [1..5] [txt|md] — сохранить текущий или выбранный чат (1–5) на Рабочий стол\n"
+    "/tgsetup — открыть локальное окно настройки Telegram (fastchatlocal.py)\n"
+    "/img <путь> — прикрепить фото/скриншот (или кнопки «Фото», «Скрин», Ctrl+V)\n"
     "/tr <текст> — перевести текст\n"
     "/def <слово> — дать краткое определение\n"
     "/simple <тема> — объяснить простыми словами\n"
     "/tip <вопрос> — короткая подсказка или совет\n"
     "/fix <текст> — проверить орфографию и стиль\n"
+    "/code <задача> — написать код с комментариями\n"
+    "/steps <задача> — разобрать решение по шагам\n"
+    "/explain <тема> — объяснить с примерами\n"
+    "/pass [длина] — сгенерировать пароль\n"
+    "/ram, /disk, /battery, /ip — состояние и IP компьютера\n"
+    "/find <имя> — найти файл на компьютере\n"
+    "/timer <мин> — поставить таймер\n"
+    "/remind <мин> <текст> — напоминание\n"
+    "/minall — свернуть все окна\n"
     "/copy — скопировать последний ответ ИИ\n"
+    "/log — посмотреть историю действий\n"
     "/keys — список всех сохранённых ключей ИИ\n"
     "/use <номер> — переключить активный ключ\n"
     "/key <ключ> — добавить и активировать новый ключ\n"
@@ -2429,6 +2608,10 @@ FASTAI_SLASH_HINTS = [
     ("/log", "лог действий"),
     ("/mode ", "api / local"),
     ("/model ", "модель Ollama"),
+    ("/silence ", "уведомления (all / off / app)"),
+    ("/send ", "Telegram: 1 кому | текст"),
+    ("/export ", "экспорт чата 1..5 (txt/md)"),
+    ("/tgsetup", "настройка Telegram (локально)"),
     ("/clear", "очистить чат"),
 ]
 
@@ -2746,13 +2929,14 @@ def format_image_size(num_bytes: int) -> str:
     return f"{max(1, num_bytes // 1024)} КБ"
 
 
-def ask_ai_api(prompt: str, history: list[dict], key_item: dict, image: dict | None = None) -> str:
+def ask_ai_api(prompt: str, history: list[dict], key_item: dict, image: dict | None = None, images: list[dict] | None = None) -> str:
+    img_list = list(images) if images else ([image] if image else [])
     provider = key_item.get("provider", "gemini")
     api_key = (key_item.get("key") or "").strip()
     pmeta = FASTAI_PROVIDERS.get(provider, FASTAI_PROVIDERS["gemini"])
     model = (key_item.get("model") or pmeta["default_model"]).strip()
 
-    if provider == "deepseek" and image and model in ("", "deepseek-chat", "deepseek-reasoner"):
+    if provider == "deepseek" and img_list and model in ("", "deepseek-chat", "deepseek-reasoner"):
         model = "deepseek-flash"
 
     if provider == "gemini":
@@ -2762,11 +2946,11 @@ def ask_ai_api(prompt: str, history: list[dict], key_item: dict, image: dict | N
             for t in history[-10:]
         ]
         user_parts = [{"text": prompt}]
-        if image:
+        for im_item in img_list:
             user_parts.append({
                 "inline_data": {
-                    "mime_type": image["mime"],
-                    "data": image["b64"],
+                    "mime_type": im_item["mime"],
+                    "data": im_item["b64"],
                 }
             })
         contents.append({"role": "user", "parts": user_parts})
@@ -2782,15 +2966,12 @@ def ask_ai_api(prompt: str, history: list[dict], key_item: dict, image: dict | N
         for t in history[-10:]:
             role = "assistant" if t["role"] == "model" else "user"
             messages.append({"role": role, "content": t["text"]})
-        if image:
-            data_url = f"data:{image['mime']};base64,{image['b64']}"
-            messages.append({
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": prompt},
-                    {"type": "image_url", "image_url": {"url": data_url}},
-                ],
-            })
+        if img_list:
+            content_parts = [{"type": "text", "text": prompt}]
+            for im_item in img_list:
+                data_url = f"data:{im_item['mime']};base64,{im_item['b64']}"
+                content_parts.append({"type": "image_url", "image_url": {"url": data_url}})
+            messages.append({"role": "user", "content": content_parts})
         else:
             messages.append({"role": "user", "content": prompt})
         payload = {
@@ -2810,7 +2991,7 @@ def ask_ai_api(prompt: str, history: list[dict], key_item: dict, image: dict | N
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=45 if image else 30) as resp:
+        with urllib.request.urlopen(req, timeout=60 if img_list else 30) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             parsed = json.loads(raw)
     except urllib.error.HTTPError as e:
@@ -2908,7 +3089,48 @@ def launch_windows_app(raw_name: str) -> tuple[bool, str]:
             except Exception as e:
                 return False, f"Не удалось запустить {raw_name.strip()}: {e}"
 
-    # 1.5. Если пользователь просит открыть папку (на рабочем столе / в ai_files / Загрузках / Документах)
+    # 2. Сначала ищем реальный ярлык программы (.lnk / .url): точное совпадение > без demo/uninstall > самое короткое имя
+    search_dirs = [
+        os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Start Menu", "Programs"),
+        os.path.join(os.environ.get("PROGRAMDATA", r"C:\ProgramData"), "Microsoft", "Windows", "Start Menu", "Programs"),
+        os.path.join(os.environ.get("USERPROFILE", ""), "Desktop"),
+    ]
+    bad_words = ("деинсталлировать", "удалить", "uninstall", "unins", "remove", "setup", "installer")
+    demo_words = ("demo", "trial", "test", "beta", "adventure")
+    scored_matches: list[tuple[int, int, str, str]] = []
+    for sdir in search_dirs:
+        if not sdir or not os.path.isdir(sdir):
+            continue
+        for root_dir, _dirs, files in os.walk(sdir):
+            for fname in files:
+                low = fname.lower()
+                if not (low.endswith(".lnk") or low.endswith(".url")):
+                    continue
+                stem = os.path.splitext(low)[0].strip()
+                if not any(cand in stem for cand in candidates):
+                    continue
+                if any(bw in stem for bw in bad_words) and not any(bw in query for bw in bad_words):
+                    continue
+                is_demo = any(dw in stem for dw in demo_words) and not any(dw in query for dw in demo_words)
+                if any(stem == cand for cand in candidates):
+                    rank = 0
+                elif not is_demo and any(stem.startswith(cand + " ") or stem.startswith(cand) for cand in candidates):
+                    rank = 1
+                elif not is_demo:
+                    rank = 2
+                else:
+                    rank = 3
+                scored_matches.append((rank, len(stem), os.path.join(root_dir, fname), os.path.splitext(fname)[0]))
+    if scored_matches:
+        scored_matches.sort(key=lambda item: (item[0], item[1]))
+        best_path, best_name = scored_matches[0][2], scored_matches[0][3]
+        try:
+            os.startfile(best_path)
+            return True, f"Запущено: {best_name}"
+        except Exception as e:
+            return False, f"Ошибка запуска {best_name}: {e}"
+
+    # 2.5. Если ярлык программы не найден — проверяем папки (на рабочем столе / в ai_files / Загрузках / Документах)
     home = os.path.expanduser("~")
     folder_roots = [
         _desktop_dir(),
@@ -2927,29 +3149,6 @@ def launch_windows_app(raw_name: str) -> tuple[bool, str]:
                     return True, f"Открыта папка: {entry}"
                 except Exception as e:
                     return False, f"Ошибка открытия папки {entry}: {e}"
-
-    # 2. Поиск ярлыка (.lnk / .url) в меню «Пуск» и на «Рабочем столе»
-    search_dirs = [
-        os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows", "Start Menu", "Programs"),
-        os.path.join(os.environ.get("PROGRAMDATA", r"C:\ProgramData"), "Microsoft", "Windows", "Start Menu", "Programs"),
-        os.path.join(os.environ.get("USERPROFILE", ""), "Desktop"),
-    ]
-    for sdir in search_dirs:
-        if not sdir or not os.path.isdir(sdir):
-            continue
-        for root_dir, _dirs, files in os.walk(sdir):
-            for fname in files:
-                low = fname.lower()
-                if not (low.endswith(".lnk") or low.endswith(".url")):
-                    continue
-                stem = os.path.splitext(low)[0]
-                if any(cand in stem for cand in candidates):
-                    full_path = os.path.join(root_dir, fname)
-                    try:
-                        os.startfile(full_path)
-                        return True, f"Запущено: {os.path.splitext(fname)[0]}"
-                    except Exception as e:
-                        return False, f"Ошибка запуска {fname}: {e}"
 
     # 3. Если это путь к существующему локальному файлу — открываем его, иначе не дёргаем браузер
     if "/" in candidates[0] or "\\" in candidates[0] or candidates[0].endswith((".txt", ".md", ".py", ".json")):
@@ -3402,6 +3601,30 @@ def process_ai_open_tags(text: str, user_prompt: str = "", parent_root=None) -> 
         notes.append(msg)
     cleaned = re.sub(r"\[OPEN_URL:\s*([^\]]+)\]\s*", "", cleaned, flags=re.IGNORECASE)
 
+    for s_arg in re.findall(r"\[SILENCE:\s*([^\]]+)\]", cleaned, flags=re.IGNORECASE)[:2]:
+        _ok, msg = silence_notifications_action(s_arg, app_ref=getattr(parent_root, "_fasyfio_app", None))
+        notes.append(msg)
+    cleaned = re.sub(r"\[SILENCE:\s*([^\]]+)\]\s*", "", cleaned, flags=re.IGNORECASE)
+
+    for tg_raw in re.findall(r"\[SEND_TG:\s*([^\]]+)\]", cleaned, flags=re.IGNORECASE)[:1]:
+        parts = [p.strip() for p in tg_raw.split("|", 2)]
+        if len(parts) == 3:
+            _ok, msg = send_tg_local_with_confirm(parent_root, parts[0], parts[1], parts[2])
+        elif len(parts) == 2:
+            _ok, msg = send_tg_local_with_confirm(parent_root, "1", parts[0], parts[1])
+        else:
+            msg = "Формат отправки: [SEND_TG: 1|2 | получатель | текст]"
+        notes.append(msg)
+    cleaned = re.sub(r"\[SEND_TG:\s*([^\]]+)\]\s*", "", cleaned, flags=re.IGNORECASE)
+
+    for exp_fmt in re.findall(r"\[EXPORT_CHAT:\s*([^\]]+)\]", cleaned, flags=re.IGNORECASE)[:1]:
+        app_ref = getattr(parent_root, "_fasyfio_app", None)
+        if app_ref and "fastai" in app_ref.modules:
+            fmt = "md" if "md" in exp_fmt.lower() else "txt"
+            _ok, msg = app_ref.modules["fastai"].export_active_chat(fmt=fmt)
+            notes.append(msg)
+    cleaned = re.sub(r"\[EXPORT_CHAT:\s*([^\]]+)\]\s*", "", cleaned, flags=re.IGNORECASE)
+
     return cleaned.strip(), notes
 
 
@@ -3417,7 +3640,8 @@ FASTAI_LOCAL_SETUP_TEXT = (
 )
 
 
-def ask_ollama_api(prompt: str, history: list[dict], model: str, base_url: str = "http://127.0.0.1:11434", image: dict | None = None) -> str:
+def ask_ollama_api(prompt: str, history: list[dict], model: str, base_url: str = "http://127.0.0.1:11434", image: dict | None = None, images: list[dict] | None = None) -> str:
+    img_list = list(images) if images else ([image] if image else [])
     clean_model = (model or "qwen2.5:1.5b").strip()
     url = base_url.rstrip("/") + "/api/chat"
     messages = [{"role": "system", "content": FASTAI_SYSTEM_PROMPT}]
@@ -3425,15 +3649,15 @@ def ask_ollama_api(prompt: str, history: list[dict], model: str, base_url: str =
         role = "assistant" if t["role"] == "model" else "user"
         messages.append({"role": role, "content": t["text"]})
     user_msg: dict = {"role": "user", "content": prompt}
-    if image:
-        user_msg["images"] = [image["b64"]]
+    if img_list:
+        user_msg["images"] = [im["b64"] for im in img_list]
     messages.append(user_msg)
 
     payload = {
         "model": clean_model,
         "messages": messages,
         "stream": False,
-        "options": {"num_predict": 250 if image else 200},
+        "options": {"num_predict": 260 if img_list else 200},
     }
     req = urllib.request.Request(
         url,
@@ -3442,7 +3666,7 @@ def ask_ollama_api(prompt: str, history: list[dict], model: str, base_url: str =
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=60 if image else 30) as resp:
+        with urllib.request.urlopen(req, timeout=75 if img_list else 30) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
             parsed = json.loads(raw)
     except urllib.error.URLError as e:
@@ -3470,11 +3694,30 @@ class FastAIModule(tk.Frame):
         ai_cfg = self.app.config.get("fastai", {})
         self._histories: dict[str, list[dict]] = {"api": [], "local": []}
         self._last_replies: dict[str, str] = {"api": "", "local": ""}
-        self._pending_image: dict | None = None
+        self._last_user_prompts: dict[str, str] = {"api": "", "local": ""}
+        self._pending_images: list[dict] = []
+        self._thumb_refs: list = []
         self._ctx_menus: list[tk.Menu] = []
-        self._logs: dict[str, list[dict]] = {
-            "api": list(ai_cfg.get("chat_log_api", [])),
-            "local": list(ai_cfg.get("chat_log_local", [])),
+        # Загружаем до 5 чатов отдельно для Облака и Локального (с миграцией старой истории)
+        raw_chats = ai_cfg.get("chats", {}) if isinstance(ai_cfg.get("chats"), dict) else {}
+        self._chats: dict[str, list[dict]] = {}
+        for m, legacy_key in (("api", "chat_log_api"), ("local", "chat_log_local")):
+            mlist = raw_chats.get(m)
+            if isinstance(mlist, list) and mlist:
+                cleaned = []
+                for idx, ch in enumerate(mlist[:MAX_AI_CHATS]):
+                    if isinstance(ch, dict):
+                        cleaned.append({
+                            "name": str(ch.get("name") or f"Чат {idx + 1}").strip() or f"Чат {idx + 1}",
+                            "log": list(ch.get("log") or []),
+                        })
+                self._chats[m] = cleaned or [{"name": "Чат 1", "log": []}]
+            else:
+                self._chats[m] = [{"name": "Чат 1", "log": list(ai_cfg.get(legacy_key, []))}]
+        raw_idx = ai_cfg.get("active_chat_idx", {}) if isinstance(ai_cfg.get("active_chat_idx"), dict) else {}
+        self._active_chat_idx: dict[str, int] = {
+            "api": max(0, min(len(self._chats["api"]) - 1, int(raw_idx.get("api", 0) or 0))),
+            "local": max(0, min(len(self._chats["local"]) - 1, int(raw_idx.get("local", 0) or 0))),
         }
         self._build_ui()
         self.apply_theme(self.app.theme)
@@ -3498,6 +3741,7 @@ class FastAIModule(tk.Frame):
         self.input_box.pack(fill="x")
         self._bind_shortcuts(self.input_box, is_input=True)
         self.input_box.bind("<KeyRelease>", self._on_input_key_release)
+        self.input_box.bind("<Up>", self._on_input_up_arrow)
         self.input_box.bind("<Configure>", lambda _e: self._auto_resize_input())
 
         self.in_tools = tk.Frame(self.in_wrap, padx=6, pady=3)
@@ -3527,6 +3771,18 @@ class FastAIModule(tk.Frame):
         )
         self.img_clip_btn.pack(side="left")
 
+        self.copy_reply_btn = tk.Button(
+            self.in_tools,
+            text="Копировать",
+            command=self._copy_last_reply,
+            relief="flat",
+            padx=7,
+            pady=1,
+            font=("Segoe UI", 8),
+            cursor="hand2",
+        )
+        self.copy_reply_btn.pack(side="left", padx=(4, 0))
+
         self.img_chip_lbl = tk.Label(self.in_tools, text="", font=("Segoe UI", 7), anchor="w")
         self.img_chip_clear = tk.Button(
             self.in_tools,
@@ -3539,8 +3795,11 @@ class FastAIModule(tk.Frame):
             cursor="hand2",
         )
 
-        self.send_hint_lbl = tk.Label(self.in_tools, text="Ctrl+V вставит скрин", font=("Segoe UI", 7), anchor="e")
+        self.send_hint_lbl = tk.Label(self.in_tools, text="↑ повтор · Ctrl+V скрин", font=("Segoe UI", 7), anchor="e")
         self.send_hint_lbl.pack(side="right")
+
+        # Полоса миниатюр (до 5 скриншотов / фото одновременно)
+        self.img_strip = tk.Frame(self.in_wrap, padx=6, pady=3)
 
         # Строка подсказок слэш-команд (появляется, только когда ввод начинается с "/")
         self.hint_bar = tk.Frame(self, padx=10, pady=2)
@@ -3639,6 +3898,38 @@ class FastAIModule(tk.Frame):
         self.mode_info_lbl = tk.Label(self.mode_bar, text="", font=("Segoe UI", 7), anchor="e")
         self.mode_info_lbl.pack(side="right")
 
+        # Компактная панель чатов (до 5 чатов отдельно для Облака и Локального)
+        self.chat_bar = tk.Frame(self, padx=10, pady=2)
+        self.chat_bar.pack(side="top", fill="x")
+
+        self.chat_var = tk.StringVar()
+        self.chat_combo = ttk.Combobox(
+            self.chat_bar, textvariable=self.chat_var, state="readonly", width=18, font=("Segoe UI", 8)
+        )
+        self.chat_combo.pack(side="left", padx=(0, 4))
+        self.chat_combo.bind("<<ComboboxSelected>>", self._on_chat_selected)
+
+        self.chat_new_btn = tk.Button(
+            self.chat_bar, text="+", command=self._new_chat,
+            relief="flat", padx=6, pady=0, font=("Segoe UI", 8, "bold"), cursor="hand2",
+        )
+        self.chat_new_btn.pack(side="left", padx=(0, 3))
+
+        self.chat_rename_btn = tk.Button(
+            self.chat_bar, text="✎", command=self._rename_chat,
+            relief="flat", padx=5, pady=0, font=("Segoe UI", 8), cursor="hand2",
+        )
+        self.chat_rename_btn.pack(side="left", padx=(0, 3))
+
+        self.chat_export_btn = tk.Button(
+            self.chat_bar, text="Экспорт", command=self._export_chat_dialog,
+            relief="flat", padx=6, pady=0, font=("Segoe UI", 7), cursor="hand2",
+        )
+        self.chat_export_btn.pack(side="right")
+
+        self.chat_count_lbl = tk.Label(self.chat_bar, text="", font=("Segoe UI", 7), anchor="w")
+        self.chat_count_lbl.pack(side="left", padx=(4, 0))
+
         # Окно ответов занимает всё оставшееся место сверху
         self.out_wrap = tk.Frame(self, padx=1, pady=1)
         self.out_wrap.pack(side="top", fill="both", expand=True, padx=10, pady=(2, 6))
@@ -3666,7 +3957,8 @@ class FastAIModule(tk.Frame):
 
         self._histories[mode] = []
         self._last_replies[mode] = ""
-        log = self._logs.get(mode, [])
+        self._refresh_chat_bar(mode)
+        log = self._active_chat(mode)["log"]
 
         if log:
             for item in log[-MAX_CHAT_LOG:]:
@@ -3677,11 +3969,11 @@ class FastAIModule(tk.Frame):
                     if tag == "ai":
                         self._last_replies[mode] = txt
                         self._histories[mode].append({"role": "model", "text": txt})
-                    elif tag == "user" and not txt.startswith("> /"):
-                        self._histories[mode].append({
-                            "role": "user",
-                            "text": txt[2:].strip() if txt.startswith("> ") else txt,
-                        })
+                    elif tag == "user":
+                        clean_u = txt[2:].strip() if txt.startswith("> ") else txt
+                        self._last_user_prompts[mode] = clean_u
+                        if not txt.startswith("> /"):
+                            self._histories[mode].append({"role": "user", "text": clean_u})
             self._histories[mode] = self._histories[mode][-8:]
             return
 
@@ -3710,7 +4002,42 @@ class FastAIModule(tk.Frame):
         for child in self.hint_bar.winfo_children():
             child.destroy()
         raw = self.input_box.get("1.0", "end-1c")
-        if not raw.startswith("/") or "\n" in raw or " " in raw.lstrip():
+        if not raw.startswith("/") or "\n" in raw:
+            self.hint_bar.pack_forget()
+            return
+        if raw.lower().startswith("/silence "):
+            sub_q = raw[9:].strip().lower()
+            candidates = [("all", "все"), ("off", "вкл")]
+            seen_names = {"all", "off"}
+            for a in list_notification_apps():
+                nm = a["name"]
+                if nm.lower() not in seen_names:
+                    candidates.append((nm, "тихо" if a.get("enabled", True) else "уже тихо"))
+                    seen_names.add(nm.lower())
+            if "discord" not in seen_names:
+                candidates.insert(2, ("Discord", "app"))
+            if "telegram" not in seen_names:
+                candidates.insert(3, ("Telegram", "app"))
+            matches = [(f"/silence {name}", desc) for name, desc in candidates if not sub_q or sub_q in name.lower()]
+            if not matches:
+                self.hint_bar.pack_forget()
+                return
+            t = self.app.theme
+            self.hint_bar.configure(bg=t["bg"])
+            for cmd, desc in matches[:6]:
+                btn = tk.Button(
+                    self.hint_bar,
+                    text=f"{cmd.replace('/silence ', '')} ({desc})",
+                    command=lambda c=cmd: self._insert_slash_cmd(c),
+                    bg=t["surface"], fg=t["accent"],
+                    activebackground=t["accent_soft"], activeforeground=t["fg"],
+                    relief="flat", padx=6, pady=1, font=("Segoe UI", 7, "bold"),
+                    cursor="hand2", highlightthickness=1, highlightbackground=t["border"],
+                )
+                btn.pack(side="left", padx=(0, 3))
+            self.hint_bar.pack(after=self.in_wrap, side="bottom", fill="x", pady=(0, 3))
+            return
+        if " " in raw.lstrip():
             self.hint_bar.pack_forget()
             return
         prefix = raw.strip().lower()
@@ -4000,44 +4327,275 @@ class FastAIModule(tk.Frame):
             return True
         return False
 
-    def _update_image_chip(self):
-        if self._pending_image:
-            size_txt = format_image_size(self._pending_image["size"])
-            name = self._pending_image["name"]
-            if len(name) > 22:
-                name = name[:19] + "..."
-            self.img_chip_lbl.configure(text=f"  {name} ({size_txt})")
-            self.send_hint_lbl.pack_forget()
-            self.img_chip_lbl.pack(side="left", padx=(6, 2))
-            self.img_chip_clear.pack(side="left")
+    def _active_chat(self, mode: str | None = None) -> dict:
+        m = mode or self.get_mode()
+        chats = self._chats.setdefault(m, [{"name": "Чат 1", "log": []}])
+        idx = self._active_chat_idx.get(m, 0)
+        if idx < 0 or idx >= len(chats):
+            idx = 0
+            self._active_chat_idx[m] = 0
+        return chats[idx]
+
+    def _save_chats_config(self):
+        ai_cfg = self.app.config.setdefault("fastai", {})
+        ai_cfg["chats"] = self._chats
+        ai_cfg["active_chat_idx"] = self._active_chat_idx
+        ai_cfg["chat_log_api"] = self._active_chat("api")["log"][-MAX_CHAT_LOG:]
+        ai_cfg["chat_log_local"] = self._active_chat("local")["log"][-MAX_CHAT_LOG:]
+        save_config(self.app.config)
+
+    def _refresh_chat_bar(self, mode: str | None = None):
+        if not hasattr(self, "chat_combo"):
+            return
+        m = mode or self.get_mode()
+        chats = self._chats.get(m, [{"name": "Чат 1", "log": []}])
+        names = [c["name"] for c in chats]
+        self.chat_combo["values"] = names
+        idx = max(0, min(len(chats) - 1, self._active_chat_idx.get(m, 0)))
+        self._active_chat_idx[m] = idx
+        self.chat_var.set(names[idx])
+        self.chat_count_lbl.config(text=f"{len(chats)}/{MAX_AI_CHATS}")
+        self.chat_new_btn.config(state="normal" if len(chats) < MAX_AI_CHATS else "disabled")
+
+    def _on_chat_selected(self, _event=None):
+        m = self.get_mode()
+        idx = self.chat_combo.current()
+        if 0 <= idx < len(self._chats[m]):
+            self._active_chat_idx[m] = idx
+            self._save_chats_config()
+            self._restore_or_greet(m)
+
+    def _new_chat(self):
+        m = self.get_mode()
+        if len(self._chats[m]) >= MAX_AI_CHATS:
+            self._append_system(f"Максимум {MAX_AI_CHATS} чатов. Очистите любой чат, чтобы использовать его заново.")
+            return
+        new_num = len(self._chats[m]) + 1
+        self._chats[m].append({"name": f"Чат {new_num}", "log": []})
+        self._active_chat_idx[m] = len(self._chats[m]) - 1
+        self._save_chats_config()
+        self._restore_or_greet(m)
+
+    def _rename_chat(self):
+        from tkinter import simpledialog
+        m = self.get_mode()
+        ch = self._active_chat(m)
+        new_name = simpledialog.askstring(
+            "Переименовать чат",
+            "Новое название чата:",
+            initialvalue=ch["name"],
+            parent=self.app.root,
+        )
+        if not new_name or not new_name.strip():
+            return
+        ch["name"] = new_name.strip()[:28]
+        self._save_chats_config()
+        self._refresh_chat_bar(m)
+
+    def export_chat_by_index(self, chat_idx: int, fmt: str = "md", filepath: str | None = None) -> tuple[bool, str]:
+        m = self.get_mode()
+        chats = self._chats.get(m, [])
+        if not (0 <= chat_idx < len(chats)):
+            return False, "Указанный чат не найден."
+        ch = chats[chat_idx]
+        log = ch.get("log", [])
+        if not log:
+            return False, f"Чат «{ch['name']}» пуст — сохранять нечего."
+        fmt = "md" if str(fmt).lower().startswith("m") else "txt"
+        safe_name = re.sub(r'[\\/:*?"<>|]+', "_", ch["name"]).strip() or "chat"
+        ts = time.strftime("%Y%m%d_%H%M%S")
+        if not filepath:
+            desktop = os.path.join(os.path.expanduser("~"), "Desktop")
+            os.makedirs(desktop, exist_ok=True)
+            filepath = os.path.join(desktop, f"FastAI_{safe_name}_{ts}.{fmt}")
+        lines = [f"# FastAI — {ch['name']} ({m.upper()})\n" if fmt == "md" else f"FastAI — {ch['name']} ({m.upper()})\n"]
+        for item in log:
+            tag = item.get("tag", "ai")
+            txt = item.get("text", "")
+            if tag == "user":
+                lines.append(f"**Вы:** {txt}" if fmt == "md" else f"Вы: {txt}")
+            else:
+                lines.append(f"**FastAI:** {txt}" if fmt == "md" else f"FastAI: {txt}")
+            lines.append("")
+        Path(filepath).write_text("\n".join(lines), encoding="utf-8")
+        log_ai_action(f"Экспорт чата {chat_idx + 1}: {os.path.basename(filepath)}")
+        return True, f"Чат «{ch['name']}» сохранён: {filepath}"
+
+    def export_active_chat(self, fmt: str = "md", filepath: str | None = None) -> tuple[bool, str]:
+        return self.export_chat_by_index(self._active_chat_idx.get(self.get_mode(), 0), fmt=fmt, filepath=filepath)
+
+    def _unused_export_active_chat(self, fmt: str = "md", filepath: str | None = None) -> tuple[bool, str]:
+        m = self.get_mode()
+        ch = self._active_chat(m)
+        log = ch.get("log", [])
+        if not log:
+            return False, "Чат пуст — сохранять нечего."
+        fmt = "md" if str(fmt).lower().startswith("m") else "txt"
+        safe_name = re.sub(r'[\\/:*?"<>|]+', "_", ch["name"]).strip() or "chat"
+        ts = time.strftime("%Y%m%d_%H%M%S")
+        if not filepath:
+            desktop = os.path.join(os.path.expanduser("~"), "Desktop")
+            os.makedirs(desktop, exist_ok=True)
+            filepath = os.path.join(desktop, f"FastAI_{safe_name}_{ts}.{fmt}")
+        lines = []
+        if fmt == "md":
+            lines.append(f"# FastAI — {ch['name']} ({m.upper()})\n")
         else:
+            lines.append(f"FastAI — {ch['name']} ({m.upper()})\n")
+        for item in log:
+            tag = item.get("tag", "ai")
+            txt = item.get("text", "")
+            if tag == "user":
+                lines.append(f"**Вы:** {txt}" if fmt == "md" else f"Вы: {txt}")
+            else:
+                lines.append(f"**FastAI:** {txt}" if fmt == "md" else f"FastAI: {txt}")
+            lines.append("")
+        Path(filepath).write_text("\n".join(lines), encoding="utf-8")
+        log_ai_action(f"Экспорт чата: {os.path.basename(filepath)}")
+        return True, f"Чат сохранён: {filepath}"
+
+    def _export_chat_dialog(self):
+        ch = self._active_chat()
+        safe_name = re.sub(r'[\\/:*?"<>|]+', "_", ch["name"]).strip() or "chat"
+        path = filedialog.asksaveasfilename(
+            parent=self.app.root,
+            title="Экспорт чата FastAI",
+            initialfile=f"FastAI_{safe_name}.md",
+            defaultextension=".md",
+            filetypes=[("Markdown", "*.md"), ("Текст", "*.txt"), ("Все файлы", "*.*")],
+        )
+        if not path:
+            return
+        fmt = "md" if path.lower().endswith(".md") else "txt"
+        _ok, msg = self.export_active_chat(fmt=fmt, filepath=path)
+        self._append_system(msg)
+
+    def _copy_last_reply(self):
+        rep = self._last_replies.get(self.get_mode(), "").strip()
+        if not rep:
+            self._append_system("Пока нет ответа для копирования.")
+            return
+        try:
+            self.app.root.clipboard_clear()
+            self.app.root.clipboard_append(rep)
+            self.app.root.update_idletasks()
+            self.copy_reply_btn.config(text="✓ Скопировано")
+            self.after(1400, lambda: self.copy_reply_btn.config(text="Копировать"))
+        except Exception as e:
+            self._append(f"Не удалось скопировать: {e}", "err", save_log=False)
+
+    def _on_input_up_arrow(self, _event=None):
+        try:
+            cur = self.input_box.get("1.0", "end-1c").strip()
+            cursor_line = self.input_box.index("insert").split(".")[0]
+            if not cur or cursor_line == "1":
+                prev = self._last_user_prompts.get(self.get_mode(), "")
+                if prev:
+                    self.input_box.delete("1.0", "end")
+                    self.input_box.insert("1.0", prev)
+                    self.input_box.mark_set("insert", "end")
+                    self._auto_resize_input()
+                    return "break"
+        except Exception:
+            pass
+        return None
+
+    def _make_thumb_widget(self, parent, img_item: dict):
+        try:
+            raw_b = base64.b64decode(img_item["b64"])
+            try:
+                from PIL import Image, ImageTk  # type: ignore[import-not-found]
+                import io
+                im = Image.open(io.BytesIO(raw_b))
+                im.thumbnail((42, 42))
+                photo = ImageTk.PhotoImage(im)
+                self._thumb_refs.append(photo)
+                return tk.Label(parent, image=photo, bg=self.app.theme["surface"])
+            except Exception:
+                if img_item.get("mime") in ("image/png", "image/gif"):
+                    photo = tk.PhotoImage(data=img_item["b64"])
+                    w, h = photo.width(), photo.height()
+                    factor = max(1, max(w, h) // 42)
+                    if factor > 1:
+                        photo = photo.subsample(factor, factor)
+                    self._thumb_refs.append(photo)
+                    return tk.Label(parent, image=photo, bg=self.app.theme["surface"])
+        except Exception:
+            pass
+        return tk.Label(parent, text="🖼", font=("Segoe UI", 14), bg=self.app.theme["surface"], fg=self.app.theme["fg"])
+
+    def _update_image_chip(self):
+        for w in self.img_strip.winfo_children():
+            w.destroy()
+        self._thumb_refs.clear()
+        if self._pending_images:
+            self.img_strip.pack(before=self.input_box, fill="x")
+            t = self.app.theme
+            for idx, im_item in enumerate(self._pending_images):
+                tile = tk.Frame(self.img_strip, bg=t["surface"], bd=1, relief="solid", padx=2, pady=2)
+                tile.pack(side="left", padx=(0, 5))
+                thumb = self._make_thumb_widget(tile, im_item)
+                thumb.pack(side="left")
+                rm = tk.Button(
+                    tile, text="✕", relief="flat", bg=t["surface"], fg=t["danger"],
+                    font=("Segoe UI", 7, "bold"), padx=2, pady=0, cursor="hand2",
+                    command=lambda i=idx: self._remove_pending_image(i),
+                )
+                rm.pack(side="left", anchor="n")
+            self.img_chip_lbl.configure(text=f" {len(self._pending_images)}/{MAX_AI_IMAGES}")
+            self.img_chip_lbl.pack(side="left", padx=(4, 2))
+            self.img_chip_clear.pack(side="left")
+            self.send_hint_lbl.pack_forget()
+        else:
+            self.img_strip.pack_forget()
             self.img_chip_lbl.pack_forget()
             self.img_chip_clear.pack_forget()
             self.send_hint_lbl.pack(side="right")
 
+    def _remove_pending_image(self, idx: int):
+        if 0 <= idx < len(self._pending_images):
+            self._pending_images.pop(idx)
+            self._update_image_chip()
+
     def _clear_pending_image(self):
-        self._pending_image = None
+        self._pending_images.clear()
         self._update_image_chip()
 
     def _pick_image_file(self):
-        path = filedialog.askopenfilename(
+        if len(self._pending_images) >= MAX_AI_IMAGES:
+            self._append_system(f"Можно прикрепить не больше {MAX_AI_IMAGES} изображений за раз.")
+            return
+        paths = filedialog.askopenfilenames(
             parent=self.app.root,
-            title="Выбрать скриншот или фото",
+            title="Выбрать скриншоты или фото (до 5 шт.)",
             filetypes=[
                 ("Изображения", "*.png *.jpg *.jpeg *.webp *.gif *.bmp"),
                 ("Все файлы", "*.*"),
             ],
         )
-        if not path:
+        if not paths:
             return
-        try:
-            self._pending_image = load_ai_image_file(path)
-            self._update_image_chip()
-            self.input_box.focus_set()
-        except Exception as e:
-            self._append(f"Не удалось прикрепить фото: {e}", "err", save_log=False)
+        for p in paths:
+            if len(self._pending_images) >= MAX_AI_IMAGES:
+                break
+            try:
+                item = load_ai_image_file(p)
+                raw_b = base64.b64decode(item["b64"])
+                comp_b, comp_mime = compress_ai_image_bytes(raw_b, item["mime"])
+                item["mime"] = comp_mime
+                item["b64"] = base64.b64encode(comp_b).decode("ascii")
+                item["size"] = len(comp_b)
+                self._pending_images.append(item)
+            except Exception as e:
+                self._append(f"Не удалось прикрепить фото: {e}", "err", save_log=False)
+        self._update_image_chip()
+        self.input_box.focus_set()
 
     def _try_attach_clipboard_image(self, silent: bool = False) -> bool:
+        if len(self._pending_images) >= MAX_AI_IMAGES:
+            if not silent:
+                self._append_system(f"Уже прикреплено максимум ({MAX_AI_IMAGES}) изображений.")
+            return True
         try:
             res = read_clipboard_image_bytes()
         except Exception as e:
@@ -4049,15 +4607,16 @@ class FastAIModule(tk.Frame):
                 self._append_system("В буфере обмена нет картинки. Сделай скриншот через Win+Shift+S или нажми «📎 Фото».")
             return False
         png_bytes, mime, name = res
+        png_bytes, mime = compress_ai_image_bytes(png_bytes, mime)
         if len(png_bytes) > MAX_AI_IMAGE_BYTES:
             self._append("Скриншот больше 10 МБ. Выдели меньшую область.", "err", save_log=False)
             return True
-        self._pending_image = {
+        self._pending_images.append({
             "name": name,
             "mime": mime,
             "b64": base64.b64encode(png_bytes).decode("ascii"),
             "size": len(png_bytes),
-        }
+        })
         self._update_image_chip()
         self.input_box.focus_set()
         return True
@@ -4088,6 +4647,15 @@ class FastAIModule(tk.Frame):
         self.output_box.configure(bg=t["surface_alt"], fg=t["fg"])
         self.input_box.configure(bg=t["surface"], fg=t["fg"], insertbackground=t["fg"])
         self.in_tools.configure(bg=t["surface_alt"])
+        if hasattr(self, "img_strip"):
+            self.img_strip.configure(bg=t["surface_alt"])
+        if hasattr(self, "chat_bar"):
+            self.chat_bar.configure(bg=t["bg"])
+            self.chat_count_lbl.configure(bg=t["bg"], fg=t["muted"])
+            for cb in (self.chat_new_btn, self.chat_rename_btn, self.chat_export_btn):
+                cb.configure(bg=t["surface"], fg=t["fg"], activebackground=t["accent_soft"], highlightthickness=1, highlightbackground=t["border"])
+        if hasattr(self, "copy_reply_btn"):
+            self.copy_reply_btn.configure(bg=t["surface"], fg=t["fg"], activebackground=t["accent_soft"], highlightthickness=1, highlightbackground=t["border"])
         for btn in (self.img_file_btn, self.img_clip_btn):
             btn.configure(
                 bg=t["surface"], fg=t["fg"],
@@ -4137,10 +4705,9 @@ class FastAIModule(tk.Frame):
         self._update_slash_hints()
 
     def _save_chat_log(self, mode: str):
-        self._logs[mode] = self._logs[mode][-MAX_CHAT_LOG:]
-        key = "chat_log_local" if mode == "local" else "chat_log_api"
-        self.app.config.setdefault("fastai", {})[key] = self._logs[mode]
-        save_config(self.app.config)
+        ch = self._active_chat(mode)
+        ch["log"] = ch["log"][-MAX_CHAT_LOG:]
+        self._save_chats_config()
 
     def _append(self, text: str, tag: str, save_log: bool = True, mode: str | None = None):
         target_mode = mode or self.get_mode()
@@ -4152,7 +4719,7 @@ class FastAIModule(tk.Frame):
             self.output_box.see("end")
             self.output_box.config(state="disabled")
         if save_log and tag in ("user", "ai"):
-            self._logs[target_mode].append({"tag": tag, "text": text})
+            self._active_chat(target_mode)["log"].append({"tag": tag, "text": text})
             self._save_chat_log(target_mode)
 
     def _append_system(self, text: str):
@@ -4161,8 +4728,9 @@ class FastAIModule(tk.Frame):
     def _clear_chat(self):
         mode = self.get_mode()
         self._histories[mode] = []
-        self._logs[mode] = []
+        self._active_chat(mode)["log"] = []
         self._last_replies[mode] = ""
+        self._last_user_prompts[mode] = ""
         self._save_chat_log(mode)
         self._restore_or_greet(mode)
 
@@ -4174,7 +4742,8 @@ class FastAIModule(tk.Frame):
 
     def submit_prompt(self):
         raw = self.input_box.get("1.0", "end-1c").strip()
-        attached_img = self._pending_image
+        attached_imgs = list(self._pending_images)
+        attached_img = attached_imgs[0] if attached_imgs else None
         if not raw and not attached_img:
             return
         self.input_box.delete("1.0", "end")
@@ -4184,9 +4753,18 @@ class FastAIModule(tk.Frame):
         if raw.lower().startswith("/img "):
             img_path = raw[5:].strip().strip('"')
             try:
-                self._pending_image = load_ai_image_file(img_path)
+                if len(self._pending_images) >= MAX_AI_IMAGES:
+                    self._append_system(f"Уже прикреплено максимум ({MAX_AI_IMAGES}) изображений.")
+                    return
+                img_item = load_ai_image_file(img_path)
+                raw_b = base64.b64decode(img_item["b64"])
+                comp_b, comp_mime = compress_ai_image_bytes(raw_b, img_item["mime"])
+                img_item["mime"] = comp_mime
+                img_item["b64"] = base64.b64encode(comp_b).decode("ascii")
+                img_item["size"] = len(comp_b)
+                self._pending_images.append(img_item)
                 self._update_image_chip()
-                self._append_system(f"Фото прикреплено: {self._pending_image['name']}. Напиши вопрос и нажми Enter.")
+                self._append_system(f"Фото прикреплено ({len(self._pending_images)}/{MAX_AI_IMAGES}): {img_item['name']}. Напиши вопрос и нажми Enter.")
             except Exception as e:
                 self._append(f"Не удалось загрузить фото: {e}", "err", save_log=False)
             return
@@ -4244,6 +4822,56 @@ class FastAIModule(tk.Frame):
         if low in ("/ram", "/disk", "/battery", "/ip"):
             self._append(f"> {raw}", "user", save_log=False)
             self._append_system(get_system_stat(low[1:]))
+            return
+
+        if low == "/silence" or low.startswith("/silence "):
+            spec = raw[8:].strip() or "all"
+            self._append(f"> {raw}", "user", save_log=False)
+            _ok, msg = silence_notifications_action(spec, app_ref=self.app)
+            self._append_system(msg)
+            return
+
+        if low == "/tgsetup":
+            self._append(f"> {raw}", "user", save_log=False)
+            _ok, msg = open_fastchat_local_setup()
+            self._append_system(msg)
+            return
+
+        if low == "/export" or low.startswith("/export "):
+            self._append(f"> {raw}", "user", save_log=False)
+            args = raw[7:].strip().split()
+            m = self.get_mode()
+            target_idx = self._active_chat_idx.get(m, 0)
+            fmt = "md"
+            for tok in args:
+                tl = tok.lower()
+                if tl.isdigit():
+                    num = int(tl)
+                    if 1 <= num <= len(self._chats[m]):
+                        target_idx = num - 1
+                    else:
+                        self._append_system(f"Чат №{num} не найден. Сейчас доступно чатов: {len(self._chats[m])} (от 1 до {MAX_AI_CHATS}).")
+                        return
+                elif tl in ("txt", "md", ".txt", ".md"):
+                    fmt = "txt" if "txt" in tl else "md"
+            _ok, msg = self.export_chat_by_index(target_idx, fmt=fmt)
+            self._append_system(msg)
+            return
+
+        if low == "/send" or low.startswith("/send "):
+            self._append(f"> {raw}", "user", save_log=False)
+            body = raw[5:].strip()
+            if "|" not in body:
+                self._append_system("Пример: /send 1 @username | Привет! или /send 2 Учёба | Буду через 10 мин")
+                return
+            left, msg_text = [p.strip() for p in body.split("|", 1)]
+            acc_key = "1"
+            target = left
+            tokens = left.split(None, 1)
+            if len(tokens) == 2 and tokens[0] in ("1", "2"):
+                acc_key, target = tokens[0], tokens[1].strip()
+            _ok, msg = send_tg_local_with_confirm(self.root, acc_key, target, msg_text)
+            self._append_system(msg)
             return
 
         if low == "/minall":
@@ -4398,6 +5026,7 @@ class FastAIModule(tk.Frame):
 
         mode = self.get_mode()
         active_key = get_active_ai_key(self.app.config) if mode == "api" else None
+        self._last_user_prompts[mode] = raw
         self._append(f"> {display_raw}", "user", save_log=True)
 
         if attached_img:
@@ -4432,9 +5061,9 @@ class FastAIModule(tk.Frame):
         def _worker():
             try:
                 if req_mode == "local":
-                    ans = ask_ollama_api(prompt_to_send, hist_snapshot, local_model, local_url, image=attached_img)
+                    ans = ask_ollama_api(prompt_to_send, hist_snapshot, local_model, local_url, images=attached_imgs)
                 else:
-                    ans = ask_ai_api(prompt_to_send, hist_snapshot, key_snapshot, image=attached_img)
+                    ans = ask_ai_api(prompt_to_send, hist_snapshot, key_snapshot, images=attached_imgs)
                 if req_id != self._req_id:
                     return
                 ans, action_notes = process_ai_open_tags(ans, user_prompt=prompt_to_send, parent_root=self.app.root)
@@ -4476,7 +5105,7 @@ class FastAIModule(tk.Frame):
                         self.output_box.see("end")
                         self.output_box.config(state="disabled")
                         if save_log and tag in ("user", "ai"):
-                            self._logs[target_mode].append({"tag": tag, "text": text})
+                            self._active_chat(target_mode)["log"].append({"tag": tag, "text": text})
                             self._save_chat_log(target_mode)
                         return
             self.output_box.config(state="disabled")
@@ -5262,6 +5891,1011 @@ class BrowserModule(tk.Frame):
 
 
 
+
+# ---------- Управление уведомлениями Windows (Fast Blocker) ----------
+
+_PUSH_REG_PATH = r"SOFTWARE\Microsoft\Windows\CurrentVersion\PushNotifications"
+_NOTIF_APPS_PATH = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings"
+
+_KNOWN_APP_NAMES = [
+    ("telegram", "Telegram"),
+    ("tdesktop", "Telegram"),
+    ("discord", "Discord"),
+    ("whatsapp", "WhatsApp"),
+    ("chrome", "Google Chrome"),
+    ("msedge", "Microsoft Edge"),
+    ("firefox", "Firefox"),
+    ("opera", "Opera"),
+    ("steam", "Steam"),
+    ("vscode", "VS Code"),
+    ("visualstudiocode", "VS Code"),
+    ("spotify", "Spotify"),
+    ("slack", "Slack"),
+    ("zoom", "Zoom"),
+    ("outlook", "Outlook"),
+    ("yourphone", "Phone Link"),
+    ("musehub", "Muse Hub"),
+]
+
+_SYSTEM_NOTIF_NOISE = (
+    "windows.systemtoast",
+    "explorer.notification",
+    "inputswitchtoasthandler",
+    "defender.securitycenter",
+    "immersivecontrolpanel",
+    "windows.defender",
+    "microsoft.windows.shell",
+    "microsoft.lockapp",
+    "microsoft.windows.cortana",
+    "toasthandler",
+)
+
+
+def _is_system_notif_junk(app_id: str) -> bool:
+    low = app_id.lower()
+    if any(p in low for p in _SYSTEM_NOTIF_NOISE):
+        return True
+    if "{" in app_id and "}" in app_id:
+        return True
+    return False
+
+
+def _friendly_notif_name(app_id: str, display_name: str = "") -> str:
+    if display_name and not display_name.startswith("@") and display_name.lower() != "app":
+        return display_name.strip()
+    low = app_id.lower()
+    for key, label in _KNOWN_APP_NAMES:
+        if key in low:
+            return label
+    # Берём часть ДО "!App" (иначе Microsoft.YourPhone_xxx!App превращалось в "App"!)
+    head = app_id.split("!")[0].split("\\")[-1].split("/")[-1]
+    head = re.sub(r"_[a-z0-9]{10,}$", "", head, flags=re.IGNORECASE)
+    head = re.sub(r"\.(exe|lnk)$", "", head, flags=re.IGNORECASE)
+    for pref in ("Microsoft.", "Windows.", "electron.app.", "com.", "org.", "net."):
+        if head.startswith(pref):
+            head = head[len(pref):]
+    head = head.strip(" ._")
+    if not head or head.lower() == "app":
+        return app_id.split("!")[0][:28]
+    return head
+
+
+def get_windows_toasts_enabled() -> bool:
+    if sys.platform != "win32" or winreg is None:
+        return True
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _PUSH_REG_PATH, 0, winreg.KEY_READ) as k:
+            val, _ = winreg.QueryValueEx(k, "ToastEnabled")
+            return bool(int(val))
+    except OSError:
+        return True
+
+
+def _notify_windows_notif_change():
+    """Сообщает Windows об изменении параметров уведомлений (сброс кэша оболочки)."""
+    if sys.platform != "win32":
+        return
+    try:
+        HWND_BROADCAST = 0xFFFF
+        WM_SETTINGCHANGE = 0x001A
+        SMTO_ABORTIFHUNG = 0x0002
+        res = ctypes.c_ulong(0)
+        ctypes.windll.user32.SendMessageTimeoutW(
+            HWND_BROADCAST, WM_SETTINGCHANGE, 0, "Policy", SMTO_ABORTIFHUNG, 1000, ctypes.byref(res)
+        )
+        ctypes.windll.user32.SendMessageTimeoutW(
+            HWND_BROADCAST, WM_SETTINGCHANGE, 0, "Environment", SMTO_ABORTIFHUNG, 1000, ctypes.byref(res)
+        )
+    except Exception:
+        pass
+
+
+def set_windows_toasts_enabled(enabled: bool) -> tuple[bool, str]:
+    if sys.platform != "win32" or winreg is None:
+        return False, "Доступно только на Windows."
+    try:
+        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, _PUSH_REG_PATH, 0, winreg.KEY_SET_VALUE) as k:
+            winreg.SetValueEx(k, "ToastEnabled", 0, winreg.REG_DWORD, 1 if enabled else 0)
+        _notify_windows_notif_change()
+        return True, ("Уведомления Windows включены." if enabled else "Все всплывающие уведомления отключены (программы работают в фоне).")
+    except OSError as e:
+        return False, f"Ошибка реестра Windows: {e}"
+
+
+def list_notification_apps() -> list[dict]:
+    """Возвращает чистый список пользовательских программ с уведомлениями Windows."""
+    if sys.platform != "win32" or winreg is None:
+        return [
+            {"id": "discord", "name": "Discord", "enabled": True, "virtual": True},
+            {"id": "telegram", "name": "Telegram", "enabled": True, "virtual": True},
+        ]
+    found: dict[str, dict] = {}
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _NOTIF_APPS_PATH, 0, winreg.KEY_READ) as root_k:
+            idx = 0
+            while True:
+                try:
+                    sub_name = winreg.EnumKey(root_k, idx)
+                    idx += 1
+                except OSError:
+                    break
+                if _is_system_notif_junk(sub_name):
+                    continue
+                enabled = True
+                disp = ""
+                try:
+                    with winreg.OpenKey(root_k, sub_name, 0, winreg.KEY_READ) as sk:
+                        try:
+                            v, _ = winreg.QueryValueEx(sk, "Enabled")
+                            enabled = bool(int(v))
+                        except OSError:
+                            pass
+                        try:
+                            d, _ = winreg.QueryValueEx(sk, "DisplayName")
+                            if isinstance(d, str):
+                                disp = d
+                        except OSError:
+                            pass
+                except OSError:
+                    pass
+                fname = _friendly_notif_name(sub_name, disp)
+                found[sub_name] = {"id": sub_name, "name": fname, "enabled": enabled, "virtual": False}
+    except OSError:
+        pass
+
+    items = list(found.values())
+
+    def _sort_key(item: dict):
+        n = item["name"].lower()
+        if n == "discord":
+            return (0, n)
+        if n == "telegram":
+            return (1, n)
+        return (2, n)
+
+    items.sort(key=_sort_key)
+    return items
+
+
+def set_app_notification_enabled(target: str, enabled: bool) -> tuple[bool, str]:
+    """Включает или глушит уведомления конкретной программы по ID или названию."""
+    if sys.platform != "win32" or winreg is None:
+        return False, "Доступно только на Windows."
+    q = target.strip().lower()
+    if not q:
+        return False, "Не указана программа."
+    apps = list_notification_apps()
+    matches = [a for a in apps if a["id"].lower() == q or q in a["name"].lower() or q in a["id"].lower()]
+    if not matches:
+        extra = ""
+        if "telegram" in q:
+            extra = " В Telegram Desktop включи: Настройки → Уведомления → «Использовать уведомления Windows»."
+        return False, f"Канал уведомлений Windows для «{target}» не найден.{extra}"
+    changed = []
+    for a in matches:
+        if a.get("virtual"):
+            continue
+        sub_path = _NOTIF_APPS_PATH + "\\" + a["id"]
+        try:
+            with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, sub_path, 0, winreg.KEY_SET_VALUE) as sk:
+                if enabled:
+                    # В Windows 10/11 включение уведомлений приложения выполняется УДАЛЕНИЕМ параметра Enabled
+                    # (установка Enabled=1 часто игнорируется службой уведомлений и Параметрами Windows).
+                    try:
+                        winreg.DeleteValue(sk, "Enabled")
+                    except FileNotFoundError:
+                        pass
+                else:
+                    winreg.SetValueEx(sk, "Enabled", 0, winreg.REG_DWORD, 0)
+            if a["name"] not in changed:
+                changed.append(a["name"])
+        except OSError:
+            pass
+    if not changed:
+        return False, f"Не удалось изменить уведомления для «{target}»."
+    _notify_windows_notif_change()
+    names_str = ", ".join(changed)
+    if enabled:
+        return True, f"Уведомления включены: {names_str}"
+    return True, f"Уведомления отключены (работает в фоне): {names_str}"
+
+
+def _find_fastchat_local_path() -> str | None:
+    """Ищет локальный модуль fastchatlocal.py (или fast_chat_local.py) рядом с .exe или скриптом."""
+    search_dirs = []
+    if getattr(sys, "frozen", False):
+        search_dirs.append(os.path.dirname(os.path.abspath(sys.executable)))
+    search_dirs.append(os.path.dirname(os.path.abspath(__file__)))
+    search_dirs.append(os.getcwd())
+    for d in search_dirs:
+        for fname in ("fastchatlocal.py", "fast_chat_local.py"):
+            cand = os.path.join(d, fname)
+            if os.path.isfile(cand):
+                return cand
+    return None
+
+
+def _load_fastchat_local():
+    """Динамически загружает локальный модуль Telegram без попадания в основной репозиторий."""
+    import importlib.util
+    fpath = _find_fastchat_local_path()
+    if not fpath:
+        return None, "Локальный файл fastchatlocal.py не найден рядом с программой."
+    try:
+        spec = importlib.util.spec_from_file_location("fastchatlocal", fpath)
+        if spec is None or spec.loader is None:
+            return None, "Не удалось загрузить fastchatlocal.py."
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod, fpath
+    except Exception as exc:
+        return None, f"Ошибка загрузки fastchatlocal.py: {exc}"
+
+
+def open_fastchat_local_setup() -> tuple[bool, str]:
+    """Открывает локальное окно настройки двух аккаунтов Telegram (fastchatlocal.py)."""
+    fpath = _find_fastchat_local_path()
+    if not fpath:
+        return False, "Положите fastchatlocal.py в ту же папку, что и программу."
+    try:
+        creation = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        if getattr(sys, "frozen", False):
+            mod, info = _load_fastchat_local()
+            if mod is None:
+                return False, info
+            threading.Thread(target=mod._build_local_gui, daemon=True).start()
+        else:
+            subprocess.Popen([sys.executable, fpath], creationflags=creation)
+        return True, "Открыто локальное окно настройки Telegram (fastchatlocal.py)."
+    except Exception as exc:
+        return False, f"Не удалось открыть окно настройки: {exc}"
+
+
+def send_tg_local_with_confirm(parent_root, acc_key: str, target: str, msg_text: str) -> tuple[bool, str]:
+    """Показывает подтверждение и отправляет сообщение через локальный fastchatlocal.py."""
+    from tkinter import messagebox
+    acc_key = "2" if str(acc_key).strip() == "2" else "1"
+    target = str(target or "").strip()
+    msg_text = str(msg_text or "").strip()
+    if not target or not msg_text:
+        return False, "Укажите получателя и текст сообщения."
+    mod, err = _load_fastchat_local()
+    if mod is None:
+        return False, err
+    ok_confirm = messagebox.askyesno(
+        "Подтверждение отправки (Telegram)",
+        f"Аккаунт: {acc_key}\nКому: {target}\n\n{msg_text}\n\nОтправить сообщение?",
+        parent=parent_root,
+    )
+    if not ok_confirm:
+        return False, "Отправка отменена."
+    ok, info = mod.send_message_sync(acc_key, target, msg_text)
+    if ok:
+        log_ai_action(f"Telegram (акк {acc_key}) → {target}")
+    return ok, info
+
+
+def silence_notifications_action(spec: str, app_ref=None) -> tuple[bool, str]:
+    """Обработка [SILENCE: ...] и /silence без подтверждения."""
+    raw = (spec or "all").strip()
+    parts = raw.split()
+    minutes = 0
+    if parts and parts[-1].isdigit():
+        minutes = max(1, min(720, int(parts[-1])))
+        parts = parts[:-1]
+    target = " ".join(parts).strip().lower() or "all"
+
+    if target in ("off", "on", "unmute", "вкл", "включить", "вернуть"):
+        ok, msg = set_windows_toasts_enabled(True)
+        for a in list_notification_apps():
+            if not a.get("enabled", True):
+                set_app_notification_enabled(a["id"], True)
+        if app_ref and "blocker" in app_ref.modules:
+            app_ref.root.after(0, app_ref.modules["blocker"].refresh_state)
+        log_ai_action("Fast Blocker: все уведомления включены")
+        return ok, msg
+
+    if target in ("all", "все", "всё", "mute", "выкл"):
+        ok, msg = set_windows_toasts_enabled(False)
+        if ok and minutes > 0 and app_ref and "blocker" in app_ref.modules:
+            app_ref.root.after(0, lambda m=minutes: app_ref.modules["blocker"].start_timer(m, target="all"))
+            msg += f" Таймер: {minutes} мин."
+        elif app_ref and "blocker" in app_ref.modules:
+            app_ref.root.after(0, app_ref.modules["blocker"].refresh_state)
+        log_ai_action(f"Fast Blocker: заглушены все ({minutes}м)" if minutes else "Fast Blocker: заглушены все")
+        return ok, msg
+
+    ok, msg = set_app_notification_enabled(target, False)
+    if ok and minutes > 0 and app_ref and "blocker" in app_ref.modules:
+        app_ref.root.after(0, lambda m=minutes, t=target: app_ref.modules["blocker"].start_timer(m, target=t))
+        msg += f" Таймер: {minutes} мин."
+    elif app_ref and "blocker" in app_ref.modules:
+        app_ref.root.after(0, app_ref.modules["blocker"].refresh_state)
+    log_ai_action(f"Fast Blocker: заглушено {target} -> {'OK' if ok else 'FAIL'}")
+    return ok, msg
+
+
+# ---------- Модуль 9: Быстрый блокер (Fast Blocker) ----------
+
+class BlockerModule(tk.Frame):
+    def __init__(self, parent, app):
+        super().__init__(parent)
+        self.app = app
+        self._timer_end: float = 0.0
+        self._timer_target: str = "all"
+        self._timer_after_id = None
+        self._apps_cache: list[dict] = []
+        self._build_ui()
+        self.refresh_state()
+        self.apply_theme(self.app.theme)
+
+    def _build_ui(self):
+        # Компактная верхняя строка: статус + кнопка ON/OFF в одну линию
+        self.top_card = tk.Frame(self, padx=10, pady=7, highlightthickness=1)
+        self.top_card.pack(fill="x", padx=10, pady=(8, 5))
+
+        self.top_row = tk.Frame(self.top_card)
+        self.top_row.pack(fill="x")
+
+        self.status_lbl = tk.Label(self.top_row, text="", font=("Segoe UI", 9, "bold"), anchor="w")
+        self.status_lbl.pack(side="left")
+
+        self.toggle_btn = tk.Button(
+            self.top_row, text="", command=self.toggle_all,
+            relief="flat", padx=11, pady=3, font=("Segoe UI", 8, "bold"), cursor="hand2",
+        )
+        self.toggle_btn.pack(side="right")
+
+        self.hint_lbl = tk.Label(self.top_card, text="", font=("Segoe UI", 7), anchor="w", justify="left", wraplength=380)
+        self.hint_lbl.pack(fill="x", pady=(3, 0))
+        self.top_card.bind("<Configure>", lambda e: self.hint_lbl.config(wraplength=max(200, e.width - 24)))
+
+        # Компактная строка таймера в одну линию
+        self.timer_card = tk.Frame(self, padx=10, pady=6, highlightthickness=1)
+        self.timer_card.pack(fill="x", padx=10, pady=(0, 5))
+
+        self.timer_head = tk.Frame(self.timer_card)
+        self.timer_head.pack(fill="x")
+        self.timer_title = tk.Label(self.timer_head, text="", font=("Segoe UI", 8, "bold"))
+        self.timer_title.pack(side="left", padx=(0, 6))
+
+        self.timer_btns_row = self.timer_head
+        self.timer_btns: list[tuple[int, tk.Button]] = []
+        for mins, label_txt in ((15, "15m"), (30, "30m"), (60, "1h"), (120, "2h")):
+            b = tk.Button(
+                self.timer_head, text=label_txt,
+                command=lambda m=mins: self.start_timer(m, target="all"),
+                relief="flat", padx=7, pady=1, font=("Segoe UI", 7, "bold"), cursor="hand2",
+            )
+            b.pack(side="left", padx=(0, 3))
+            self.timer_btns.append((mins, b))
+
+        self.custom_min_var = tk.StringVar()
+        self.custom_min_entry = tk.Entry(
+            self.timer_head, textvariable=self.custom_min_var,
+            width=5, relief="flat", highlightthickness=1, font=("Segoe UI", 7),
+        )
+        self.custom_min_entry.pack(side="left", padx=(4, 2), ipady=1)
+        self.custom_min_entry.bind("<Return>", lambda _e: self.start_custom_timer())
+
+        self.custom_min_btn = tk.Button(
+            self.timer_head, text="OK", command=self.start_custom_timer,
+            relief="flat", padx=6, pady=1, font=("Segoe UI", 7, "bold"), cursor="hand2",
+        )
+        self.custom_min_btn.pack(side="left")
+
+        self.timer_cancel_btn = tk.Button(
+            self.timer_head, text="✕", command=self.cancel_timer,
+            relief="flat", padx=6, pady=1, font=("Segoe UI", 7, "bold"), cursor="hand2",
+        )
+        self.timer_cancel_btn.pack(side="right")
+
+        self.timer_state_lbl = tk.Label(self.timer_head, text="", font=("Segoe UI", 7, "bold"))
+        self.timer_state_lbl.pack(side="right", padx=(0, 5))
+
+        # Чистый список программ (без системного мусора)
+        self.apps_head = tk.Frame(self, padx=10, pady=2)
+        self.apps_head.pack(fill="x")
+        self.apps_lbl = tk.Label(self.apps_head, text="", font=("Segoe UI", 8, "bold"))
+        self.apps_lbl.pack(side="left")
+        self.apps_refresh_btn = tk.Button(
+            self.apps_head, text="↻", command=self.refresh_state,
+            relief="flat", padx=6, pady=0, font=("Segoe UI", 8, "bold"), cursor="hand2",
+        )
+        self.apps_refresh_btn.pack(side="right")
+
+        self.apps_canvas = tk.Canvas(self, highlightthickness=0, bd=0)
+        self.apps_canvas.pack(fill="both", expand=True, padx=10, pady=(2, 8))
+        self.apps_inner = tk.Frame(self.apps_canvas)
+        self.apps_win = self.apps_canvas.create_window((0, 0), window=self.apps_inner, anchor="nw")
+        self.apps_canvas.bind("<Configure>", lambda e: self.apps_canvas.itemconfigure(self.apps_win, width=e.width))
+        self.apps_inner.bind("<Configure>", lambda _e: self.apps_canvas.configure(scrollregion=self.apps_canvas.bbox("all")))
+
+    def handle_mousewheel(self, event) -> bool:
+        if not event.delta:
+            return False
+        top_f, bot_f = self.apps_canvas.yview()
+        if (bot_f - top_f) < 0.999:
+            step = -1 if event.delta > 0 else 1
+            self.apps_canvas.yview_scroll(step * 2, "units")
+            return True
+        return False
+
+    def toggle_all(self):
+        cur = get_windows_toasts_enabled()
+        set_windows_toasts_enabled(not cur)
+        if not cur:
+            self.cancel_timer(restore=False)
+        self.refresh_state()
+
+    def start_custom_timer(self):
+        raw = self.custom_min_var.get().strip().lower().replace(",", ".")
+        if not raw:
+            return
+        try:
+            if raw.endswith(("h", "ч")):
+                mins = max(1, min(720, int(round(float(raw[:-1]) * 60))))
+            elif raw.endswith(("m", "м", "мин")):
+                num = raw.rstrip("mммин").strip()
+                mins = max(1, min(720, int(round(float(num)))))
+            else:
+                mins = max(1, min(720, int(round(float(raw)))))
+        except ValueError:
+            self.timer_state_lbl.config(text="мин?")
+            return
+        self.custom_min_var.set("")
+        self.start_timer(mins, target="all")
+
+    def start_timer(self, minutes: int, target: str = "all"):
+        self._timer_target = target
+        self._timer_end = time.time() + minutes * 60
+        if target == "all":
+            set_windows_toasts_enabled(False)
+        else:
+            set_app_notification_enabled(target, False)
+        self._tick_timer()
+        self.refresh_state()
+
+    def cancel_timer(self, restore: bool = False):
+        if self._timer_after_id:
+            try:
+                self.after_cancel(self._timer_after_id)
+            except Exception:
+                pass
+            self._timer_after_id = None
+        if restore and self._timer_end > 0:
+            if self._timer_target == "all":
+                set_windows_toasts_enabled(True)
+            else:
+                set_app_notification_enabled(self._timer_target, True)
+        self._timer_end = 0.0
+        self.timer_state_lbl.config(text="")
+        if restore:
+            self.refresh_state()
+
+    def _tick_timer(self):
+        if self._timer_end <= 0:
+            return
+        rem = int(self._timer_end - time.time())
+        if rem <= 0:
+            tgt = self._timer_target
+            self._timer_end = 0.0
+            self._timer_after_id = None
+            if tgt == "all":
+                set_windows_toasts_enabled(True)
+            else:
+                set_app_notification_enabled(tgt, True)
+            self.timer_state_lbl.config(text="")
+            self.refresh_state()
+            return
+        mm, ss = divmod(rem, 60)
+        hh, mm = divmod(mm, 60)
+        txt = f"{hh}:{mm:02d}:{ss:02d}" if hh else f"{mm:02d}:{ss:02d}"
+        self.timer_state_lbl.config(text=f"⏱ {txt}")
+        self._timer_after_id = self.after(1000, self._tick_timer)
+
+    def _toggle_single_app(self, app_id: str, cur_enabled: bool):
+        set_app_notification_enabled(app_id, not cur_enabled)
+        self.refresh_state()
+
+    def refresh_state(self):
+        lang = getattr(self.app, "lang", "ru")
+        toasts_on = get_windows_toasts_enabled()
+        t = self.app.theme
+
+        if toasts_on:
+            self.status_lbl.config(text=ui_t("bl_status_on", lang), fg=t["result_fg"])
+            self.toggle_btn.config(text=ui_t("bl_btn_mute", lang), bg=t["danger"], fg="#FFFFFF")
+        else:
+            self.status_lbl.config(text=ui_t("bl_status_off", lang), fg=t["danger"])
+            self.toggle_btn.config(text=ui_t("bl_btn_unmute", lang), bg=t["accent"], fg=t["btn_fg"])
+
+        self._apps_cache = list_notification_apps()
+        for child in self.apps_inner.winfo_children():
+            child.destroy()
+
+        if not self._apps_cache:
+            tk.Label(
+                self.apps_inner, text=ui_t("bl_apps_empty", lang),
+                bg=t["bg"], fg=t["muted"], font=("Segoe UI", 8), anchor="w",
+            ).pack(fill="x", pady=4)
+            return
+
+        for a in self._apps_cache[:25]:
+            app_on = bool(a.get("enabled", True))
+            effective_on = bool(toasts_on and app_on)
+            row = tk.Frame(
+                self.apps_inner, bg=t["surface"], padx=8, pady=4,
+                highlightthickness=1, highlightbackground=t["border"],
+            )
+            row.pack(fill="x", pady=(0, 3))
+            name_fg = t["fg"] if effective_on else t["muted"]
+            tk.Label(
+                row, text=a["name"], bg=t["surface"], fg=name_fg,
+                font=("Segoe UI", 8, "bold"), anchor="w",
+            ).pack(side="left")
+            btn_txt = ui_t("bl_app_on", lang) if effective_on else ui_t("bl_app_muted", lang)
+            btn_bg = t["accent_soft"] if effective_on else t["off_bg"]
+            btn_fg = t["result_fg"] if effective_on else t["off_fg"]
+            tk.Button(
+                row, text=btn_txt,
+                command=lambda aid=a["id"], en=app_on: self._toggle_single_app(aid, en),
+                bg=btn_bg, fg=btn_fg, relief="flat", padx=9, pady=1,
+                font=("Segoe UI", 7, "bold"), cursor="hand2",
+            ).pack(side="right")
+
+    def apply_lang(self, lang: str):
+        self.hint_lbl.config(text=ui_t("bl_hint", lang))
+        self.timer_title.config(text=ui_t("bl_timer", lang))
+        self.apps_lbl.config(text=ui_t("bl_apps", lang))
+        self.refresh_state()
+
+    def apply_theme(self, t: dict):
+        self.configure(bg=t["bg"])
+        self.top_card.configure(bg=t["surface"], highlightbackground=t["border"])
+        self.top_row.configure(bg=t["surface"])
+        self.status_lbl.configure(bg=t["surface"])
+        self.hint_lbl.configure(bg=t["surface"], fg=t["muted"])
+        self.timer_card.configure(bg=t["surface"], highlightbackground=t["border"])
+        self.timer_head.configure(bg=t["surface"])
+        self.timer_title.configure(bg=t["surface"], fg=t["fg"])
+        self.timer_state_lbl.configure(bg=t["surface"], fg=t["accent"])
+        for _m, b in self.timer_btns:
+            b.configure(
+                bg=t["bg"], fg=t["fg"],
+                activebackground=t["accent_soft"], activeforeground=t["fg"],
+                highlightthickness=1, highlightbackground=t["border"],
+            )
+        self.custom_min_entry.configure(
+            bg=t["bg"], fg=t["fg"], insertbackground=t["fg"],
+            highlightbackground=t["border"], highlightcolor=t["accent"],
+        )
+        self.custom_min_btn.configure(
+            bg=t["accent"], fg=t["btn_fg"], activebackground=t["accent_hover"],
+        )
+        self.timer_cancel_btn.configure(bg=t["bg"], fg=t["danger"], activebackground=t["border"])
+        self.apps_head.configure(bg=t["bg"])
+        self.apps_lbl.configure(bg=t["bg"], fg=t["muted"])
+        self.apps_refresh_btn.configure(bg=t["surface"], fg=t["fg"], activebackground=t["border"])
+        self.apps_canvas.configure(bg=t["bg"])
+        self.apps_inner.configure(bg=t["bg"])
+        lang = getattr(self.app, "lang", "ru")
+        self.hint_lbl.config(text=ui_t("bl_hint", lang))
+        self.timer_title.config(text=ui_t("bl_timer", lang))
+        self.apps_lbl.config(text=ui_t("bl_apps", lang))
+        self.refresh_state()
+
+# ---------- Модуль 11: Быстрые эффекты (Fast Effects) ----------
+
+def _make_wav_bytes(samples: list[float], sample_rate: int = 22050) -> bytes:
+    """Создаёт короткий PCM 16-bit mono WAV прямо в памяти."""
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        pcm = bytearray()
+        for s in samples:
+            v = max(-1.0, min(1.0, s))
+            pcm.extend(struct.pack("<h", int(v * 32767)))
+        wf.writeframes(bytes(pcm))
+    return buf.getvalue()
+
+
+def _synth_click_wav(style: str = "mech", volume: float = 0.6) -> bytes:
+    """Синтезирует короткий звук нажатия клавиши или клика мыши."""
+    sr = 22050
+    vol = max(0.05, min(1.0, float(volume)))
+    if style == "mouse":
+        n = int(sr * 0.028)
+        samples = [
+            vol * 0.75 * math.exp(-i / (sr * 0.0045)) * (
+                0.65 * math.sin(2 * math.pi * 1900 * i / sr) + 0.35 * random.uniform(-1, 1)
+            )
+            for i in range(n)
+        ]
+    elif style == "typewriter":
+        n = int(sr * 0.055)
+        samples = [
+            vol * 0.85 * math.exp(-i / (sr * 0.009)) * (
+                0.4 * math.sin(2 * math.pi * 520 * i / sr)
+                + 0.3 * math.sin(2 * math.pi * 1650 * i / sr)
+                + 0.3 * random.uniform(-1, 1)
+            )
+            for i in range(n)
+        ]
+    elif style == "soft":
+        n = int(sr * 0.045)
+        samples = [
+            vol * 0.65 * math.exp(-i / (sr * 0.011)) * math.sin(2 * math.pi * 240 * i / sr)
+            for i in range(n)
+        ]
+    else:  # mech
+        n = int(sr * 0.038)
+        samples = [
+            vol * 0.8 * math.exp(-i / (sr * 0.006)) * (
+                0.55 * math.sin(2 * math.pi * 920 * i / sr) + 0.45 * random.uniform(-1, 1)
+            )
+            for i in range(n)
+        ]
+    return _make_wav_bytes(samples, sr)
+
+
+class EffectsModule(tk.Frame):
+    def __init__(self, parent, app):
+        super().__init__(parent)
+        self.app = app
+        self._key_sound_var = tk.BooleanVar(value=False)
+        self._mouse_sound_var = tk.BooleanVar(value=False)
+        self._ripple_var = tk.BooleanVar(value=False)
+        self._vol_var = tk.DoubleVar(value=0.6)
+        self._style_var = tk.StringVar(value="mech")
+        self._overlay_mode = tk.StringVar(value="off")  # off | snow | rain
+        self._density_var = tk.IntVar(value=45)
+
+        self._wav_key = b""
+        self._wav_mouse = b""
+        self._rebuild_wavs()
+
+        self._hook_stop = threading.Event()
+        self._hook_thread = None
+        self._kb_hook = None
+        self._ms_hook = None
+        self._kb_proc = None
+        self._ms_proc = None
+
+        self._overlay = None
+        self._ov_canvas = None
+        self._ov_after = None
+        self._particles: list[dict] = []
+        self._ripples: list[dict] = []
+
+        self._build_ui()
+        self.apply_theme(self.app.theme)
+
+    def _rebuild_wavs(self):
+        v = float(self._vol_var.get())
+        self._wav_key = _synth_click_wav(self._style_var.get(), v)
+        self._wav_mouse = _synth_click_wav("mouse", v)
+
+    def _build_ui(self):
+        self.sound_card = tk.Frame(self, padx=10, pady=8, highlightthickness=1)
+        self.sound_card.pack(fill="x", padx=10, pady=(8, 6))
+
+        self.sound_title = tk.Label(self.sound_card, text="", font=("Segoe UI", 9, "bold"), anchor="w")
+        self.sound_title.pack(fill="x", pady=(0, 4))
+
+        self.chk_key = tk.Checkbutton(
+            self.sound_card, text="", variable=self._key_sound_var,
+            command=self._sync_hooks, font=("Segoe UI", 8), cursor="hand2", anchor="w",
+        )
+        self.chk_key.pack(fill="x")
+
+        self.chk_mouse = tk.Checkbutton(
+            self.sound_card, text="", variable=self._mouse_sound_var,
+            command=self._sync_hooks, font=("Segoe UI", 8), cursor="hand2", anchor="w",
+        )
+        self.chk_mouse.pack(fill="x")
+
+        self.style_row = tk.Frame(self.sound_card)
+        self.style_row.pack(fill="x", pady=(4, 2))
+        self.style_lbl = tk.Label(self.style_row, text="", font=("Segoe UI", 8))
+        self.style_lbl.pack(side="left", padx=(0, 6))
+        self.style_combo = ttk.Combobox(
+            self.style_row, textvariable=self._style_var,
+            values=["mech", "typewriter", "soft"], state="readonly",
+            style="FsF.TCombobox", width=12, font=("Segoe UI", 8),
+        )
+        self.style_combo.pack(side="left")
+        self.style_combo.bind("<<ComboboxSelected>>", lambda _e: self._rebuild_wavs())
+
+        self.vol_row = tk.Frame(self.sound_card)
+        self.vol_row.pack(fill="x", pady=(4, 0))
+        self.vol_lbl = tk.Label(self.vol_row, text="", font=("Segoe UI", 8))
+        self.vol_lbl.pack(side="left", padx=(0, 6))
+        self.vol_scale = tk.Scale(
+            self.vol_row, from_=0.1, to=1.0, resolution=0.05, orient="horizontal",
+            variable=self._vol_var, showvalue=False, highlightthickness=0, bd=0,
+            command=lambda _v: self._rebuild_wavs(),
+        )
+        self.vol_scale.pack(side="left", fill="x", expand=True)
+
+        self.ov_card = tk.Frame(self, padx=10, pady=8, highlightthickness=1)
+        self.ov_card.pack(fill="x", padx=10, pady=(0, 6))
+
+        self.ov_title = tk.Label(self.ov_card, text="", font=("Segoe UI", 9, "bold"), anchor="w")
+        self.ov_title.pack(fill="x", pady=(0, 4))
+
+        self.ov_row = tk.Frame(self.ov_card)
+        self.ov_row.pack(fill="x")
+        self.ov_btns: dict[str, tk.Button] = {}
+        for mode_id, lbl in (("off", "OFF"), ("snow", "Снег"), ("rain", "Дождь")):
+            b = tk.Button(
+                self.ov_row, text=lbl,
+                command=lambda m=mode_id: self.set_overlay_mode(m),
+                relief="flat", padx=10, pady=2, font=("Segoe UI", 8, "bold"), cursor="hand2",
+            )
+            b.pack(side="left", padx=(0, 4))
+            self.ov_btns[mode_id] = b
+
+        self.chk_ripple = tk.Checkbutton(
+            self.ov_card, text="", variable=self._ripple_var,
+            command=self._sync_ripple, font=("Segoe UI", 8), cursor="hand2", anchor="w",
+        )
+        self.chk_ripple.pack(fill="x", pady=(6, 2))
+
+        self.dens_row = tk.Frame(self.ov_card)
+        self.dens_row.pack(fill="x", pady=(2, 0))
+        self.dens_lbl = tk.Label(self.dens_row, text="", font=("Segoe UI", 8))
+        self.dens_lbl.pack(side="left", padx=(0, 6))
+        self.dens_scale = tk.Scale(
+            self.dens_row, from_=15, to=110, resolution=5, orient="horizontal",
+            variable=self._density_var, showvalue=False, highlightthickness=0, bd=0,
+        )
+        self.dens_scale.pack(side="left", fill="x", expand=True)
+
+        self.hint_lbl = tk.Label(self, text="", font=("Segoe UI", 7), justify="left", anchor="w", wraplength=380)
+        self.hint_lbl.pack(fill="x", padx=12, pady=(2, 6))
+
+    def _play_wav(self, data: bytes):
+        if winsound is None or not data:
+            return
+        try:
+            winsound.PlaySound(data, winsound.SND_MEMORY | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+        except Exception:
+            pass
+
+    def _need_hooks(self) -> bool:
+        return bool(self._key_sound_var.get() or self._mouse_sound_var.get() or self._ripple_var.get())
+
+    def _sync_hooks(self):
+        if sys.platform != "win32":
+            return
+        if self._need_hooks():
+            if not self._hook_thread or not self._hook_thread.is_alive():
+                self._hook_stop.clear()
+                self._hook_thread = threading.Thread(target=self._hook_loop, daemon=True)
+                self._hook_thread.start()
+        else:
+            self._hook_stop.set()
+
+    def _sync_ripple(self):
+        self._sync_hooks()
+        self._ensure_or_close_overlay()
+
+    def _hook_loop(self):
+        user32 = ctypes.windll.user32
+        kernel32 = ctypes.windll.kernel32
+        LRESULT = ctypes.c_ssize_t
+        HOOKPROC = ctypes.WINFUNCTYPE(LRESULT, ctypes.c_int, wintypes.WPARAM, wintypes.LPARAM)
+
+        def kb_cb(nCode, wParam, lParam):
+            if nCode >= 0 and wParam == WM_KEYDOWN and self._key_sound_var.get():
+                self._play_wav(self._wav_key)
+            return user32.CallNextHookEx(self._kb_hook, nCode, wParam, lParam)
+
+        def ms_cb(nCode, wParam, lParam):
+            if nCode >= 0 and wParam == WM_LBUTTONDOWN:
+                if self._mouse_sound_var.get():
+                    self._play_wav(self._wav_mouse)
+                if self._ripple_var.get():
+                    pt = wintypes.POINT()
+                    user32.GetCursorPos(ctypes.byref(pt))
+                    self.after(0, lambda x=pt.x, y=pt.y: self._add_ripple(x, y))
+            return user32.CallNextHookEx(self._ms_hook, nCode, wParam, lParam)
+
+        self._kb_proc = HOOKPROC(kb_cb)
+        self._ms_proc = HOOKPROC(ms_cb)
+        hmod = kernel32.GetModuleHandleW(None)
+        self._kb_hook = user32.SetWindowsHookExW(WH_KEYBOARD_LL, self._kb_proc, hmod, 0)
+        self._ms_hook = user32.SetWindowsHookExW(WH_MOUSE_LL, self._ms_proc, hmod, 0)
+
+        msg = wintypes.MSG()
+        while not self._hook_stop.is_set():
+            while user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
+                user32.TranslateMessage(ctypes.byref(msg))
+                user32.DispatchMessageW(ctypes.byref(msg))
+            time.sleep(0.01)
+
+        if self._kb_hook:
+            user32.UnhookWindowsHookEx(self._kb_hook)
+            self._kb_hook = None
+        if self._ms_hook:
+            user32.UnhookWindowsHookEx(self._ms_hook)
+            self._ms_hook = None
+
+    def set_overlay_mode(self, mode: str):
+        self._overlay_mode.set(mode)
+        self._particles.clear()
+        self._refresh_ov_buttons()
+        self._ensure_or_close_overlay()
+
+    def _ensure_or_close_overlay(self):
+        active = self._overlay_mode.get() != "off" or self._ripple_var.get()
+        if not active:
+            self._close_overlay()
+            return
+        if self._overlay is None or not self._overlay.winfo_exists():
+            self._open_overlay()
+        if self._ov_after is None:
+            self._tick_overlay()
+
+    def _open_overlay(self):
+        sw = self.app.root.winfo_screenwidth()
+        sh = self.app.root.winfo_screenheight()
+        ov = tk.Toplevel(self.app.root)
+        ov.overrideredirect(True)
+        ov.attributes("-topmost", True)
+        key_color = "#010203"
+        ov.configure(bg=key_color)
+        try:
+            ov.wm_attributes("-transparentcolor", key_color)
+        except tk.TclError:
+            pass
+        ov.geometry(f"{sw}x{sh}+0+0")
+        cv = tk.Canvas(ov, width=sw, height=sh, bg=key_color, highlightthickness=0, bd=0)
+        cv.pack(fill="both", expand=True)
+        ov.update_idletasks()
+        if sys.platform == "win32":
+            try:
+                hwnd = ctypes.windll.user32.GetParent(ov.winfo_id()) or ov.winfo_id()
+                GWL_EXSTYLE = -20
+                WS_EX_LAYERED = 0x00080000
+                WS_EX_TRANSPARENT = 0x00000020
+                WS_EX_TOOLWINDOW = 0x00000080
+                WS_EX_NOACTIVATE = 0x08000000
+                style = ctypes.windll.user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+                ctypes.windll.user32.SetWindowLongW(
+                    hwnd, GWL_EXSTYLE,
+                    style | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
+                )
+            except Exception:
+                pass
+        self._overlay = ov
+        self._ov_canvas = cv
+
+    def _close_overlay(self):
+        if self._ov_after is not None:
+            try:
+                self.after_cancel(self._ov_after)
+            except Exception:
+                pass
+            self._ov_after = None
+        if self._overlay is not None:
+            try:
+                self._overlay.destroy()
+            except Exception:
+                pass
+        self._overlay = None
+        self._ov_canvas = None
+        self._particles.clear()
+        self._ripples.clear()
+
+    def _add_ripple(self, x: int, y: int):
+        if self._ripple_var.get():
+            self._ripples.append({"x": x, "y": y, "r": 6, "life": 12})
+
+    def _tick_overlay(self):
+        if self._ov_canvas is None or self._overlay is None or not self._overlay.winfo_exists():
+            self._ov_after = None
+            return
+        cv = self._ov_canvas
+        cv.delete("all")
+        sw = cv.winfo_width() or 1280
+        sh = cv.winfo_height() or 720
+        mode = self._overlay_mode.get()
+        target = int(self._density_var.get()) if mode != "off" else 0
+
+        while len(self._particles) < target:
+            self._particles.append({
+                "x": random.uniform(0, sw),
+                "y": random.uniform(-sh, sh),
+                "s": random.uniform(2.0, 5.0) if mode == "snow" else random.uniform(10.0, 18.0),
+                "v": random.uniform(1.4, 3.6) if mode == "snow" else random.uniform(11.0, 18.0),
+                "d": random.uniform(-0.8, 0.8) if mode == "snow" else -2.2,
+            })
+        if len(self._particles) > target:
+            self._particles = self._particles[:target]
+
+        if mode == "snow":
+            for p in self._particles:
+                p["x"] += p["d"]
+                p["y"] += p["v"]
+                if p["y"] > sh + 10 or p["x"] < -10 or p["x"] > sw + 10:
+                    p["x"] = random.uniform(0, sw)
+                    p["y"] = random.uniform(-20, -2)
+                r = p["s"] / 2
+                cv.create_oval(p["x"] - r, p["y"] - r, p["x"] + r, p["y"] + r, fill="#F1F5F9", outline="")
+        elif mode == "rain":
+            for p in self._particles:
+                p["x"] += p["d"]
+                p["y"] += p["v"]
+                if p["y"] > sh + 20 or p["x"] < -20:
+                    p["x"] = random.uniform(0, sw + 120)
+                    p["y"] = random.uniform(-40, -5)
+                cv.create_line(p["x"], p["y"], p["x"] + p["d"] * 1.6, p["y"] + p["s"], fill="#7DD3FC", width=1)
+
+        alive = []
+        for rp in self._ripples:
+            r = rp["r"]
+            col = self.app.theme.get("accent", "#2563EB")
+            cv.create_oval(rp["x"] - r, rp["y"] - r, rp["x"] + r, rp["y"] + r, outline=col, width=2)
+            rp["r"] += 4
+            rp["life"] -= 1
+            if rp["life"] > 0:
+                alive.append(rp)
+        self._ripples = alive
+
+        self._ov_after = self.after(30, self._tick_overlay)
+
+    def _refresh_ov_buttons(self):
+        t = self.app.theme
+        cur = self._overlay_mode.get()
+        for mid, b in self.ov_btns.items():
+            if mid == cur:
+                b.configure(bg=t["accent"], fg=t["btn_fg"], highlightbackground=t["accent"])
+            else:
+                b.configure(bg=t["bg"], fg=t["fg"], highlightbackground=t["border"])
+
+    def stop(self):
+        self._hook_stop.set()
+        self._close_overlay()
+
+    def apply_lang(self, lang: str):
+        self.sound_title.config(text=ui_t("fx_sound_title", lang))
+        self.chk_key.config(text=ui_t("fx_key_sound", lang))
+        self.chk_mouse.config(text=ui_t("fx_mouse_sound", lang))
+        self.style_lbl.config(text=ui_t("fx_style", lang))
+        self.vol_lbl.config(text=ui_t("fx_vol", lang))
+        self.ov_title.config(text=ui_t("fx_ov_title", lang))
+        self.ov_btns["snow"].config(text=ui_t("fx_snow", lang))
+        self.ov_btns["rain"].config(text=ui_t("fx_rain", lang))
+        self.chk_ripple.config(text=ui_t("fx_ripple", lang))
+        self.dens_lbl.config(text=ui_t("fx_density", lang))
+        self.hint_lbl.config(text=ui_t("fx_hint", lang))
+
+    def apply_theme(self, t: dict):
+        self.configure(bg=t["bg"])
+        for card in (self.sound_card, self.ov_card):
+            card.configure(bg=t["surface"], highlightbackground=t["border"])
+        for row in (self.style_row, self.vol_row, self.ov_row, self.dens_row):
+            row.configure(bg=t["surface"])
+        for lbl in (self.sound_title, self.ov_title, self.style_lbl, self.vol_lbl, self.dens_lbl):
+            lbl.configure(bg=t["surface"], fg=t["fg"])
+        self.hint_lbl.configure(bg=t["bg"], fg=t["muted"])
+        for chk in (self.chk_key, self.chk_mouse, self.chk_ripple):
+            chk.configure(
+                bg=t["surface"], fg=t["fg"],
+                activebackground=t["surface"], activeforeground=t["fg"],
+                selectcolor=t["bg"],
+            )
+        for sc in (self.vol_scale, self.dens_scale):
+            sc.configure(bg=t["surface"], troughcolor=t["bg"], activebackground=t["accent"])
+        for b in self.ov_btns.values():
+            b.configure(highlightthickness=1, activebackground=t["accent_soft"])
+        self._refresh_ov_buttons()
+        self.apply_lang(getattr(self.app, "lang", "ru"))
+
 # ---------- Локализация интерфейса (ru / en) ----------
 
 UI_TEXT = {
@@ -5275,7 +6909,41 @@ UI_TEXT = {
         "view_clipboard": "Быстрый буфер",
         "view_media": "Быстрый плеер",
         "view_browser": "Быстрый браузер",
+        "view_blocker": "Быстрый блокер",
+        "view_fastchat": "Быстрый чат",
+                "view_effects": "Быстрые эффекты",
+        "fx_sound_title": "Звуки клавиш и мыши",
+        "fx_key_sound": "Звук нажатия клавиш",
+        "fx_mouse_sound": "Звук клика мыши",
+        "fx_style": "Стиль:",
+        "fx_vol": "Громкость:",
+        "fx_ov_title": "Эффекты поверх экрана",
+        "fx_snow": "Снег",
+        "fx_rain": "Дождь",
+        "fx_ripple": "Круги при клике мыши",
+        "fx_density": "Плотность:",
+        "fx_hint": "Оверлей прозрачен для кликов — можно работать и играть.",
+        "fc_title": "Telegram (локальный модуль)",
+        "fc_setup": "Настроить аккаунты",
+        "fc_refresh": "↻",
+        "fc_acc_lbl": "Аккаунт:",
+        "fc_to_lbl": "Кому (@username, контакт или группа):",
+        "fc_msg_lbl": "Сообщение:",
+        "fc_send": "Отправить",
+        "fc_missing": "Файл fastchatlocal.py не найден рядом с программой.",
+        "fc_on": "Подключён",
+        "fc_off": "Не подключён",
         "view_settings": "Настройки",
+        "bl_status_on": "🔔 Уведомления: ВКЛ",
+        "bl_status_off": "🔕 Уведомления: ВЫКЛ",
+        "bl_btn_mute": "Отключить все",
+        "bl_btn_unmute": "Включить все",
+        "bl_hint": "Программы работают в фоне — скрыты только всплывающие баннеры Windows.",
+        "bl_timer": "Таймер:",
+        "bl_apps": "Отдельные программы:",
+        "bl_apps_empty": "Нет программ с уведомлениями.",
+        "bl_app_on": "ON",
+        "bl_app_muted": "OFF",
         # Settings
         "set_title": "Настройки приложения",
         "set_theme": "Тема:",
@@ -5326,7 +6994,41 @@ UI_TEXT = {
         "view_clipboard": "Fast Clipboard",
         "view_media": "Fast Media",
         "view_browser": "Fast Browser",
+        "view_blocker": "Fast Blocker",
+        "view_fastchat": "Fast Chat",
+                "view_effects": "Fast Effects",
+        "fx_sound_title": "Keyboard & mouse sounds",
+        "fx_key_sound": "Keypress sound",
+        "fx_mouse_sound": "Mouse click sound",
+        "fx_style": "Style:",
+        "fx_vol": "Volume:",
+        "fx_ov_title": "Screen overlay effects",
+        "fx_snow": "Snow",
+        "fx_rain": "Rain",
+        "fx_ripple": "Click ripple rings",
+        "fx_density": "Density:",
+        "fx_hint": "Overlay is click-through and won't block your mouse.",
+        "fc_title": "Telegram (local module)",
+        "fc_setup": "Setup accounts",
+        "fc_refresh": "↻",
+        "fc_acc_lbl": "Account:",
+        "fc_to_lbl": "To (@username, contact or group):",
+        "fc_msg_lbl": "Message:",
+        "fc_send": "Send",
+        "fc_missing": "fastchatlocal.py was not found next to the app.",
+        "fc_on": "Connected",
+        "fc_off": "Not connected",
         "view_settings": "Settings",
+        "bl_status_on": "🔔 Alerts: ON",
+        "bl_status_off": "🔕 Alerts: OFF",
+        "bl_btn_mute": "Mute all",
+        "bl_btn_unmute": "Unmute all",
+        "bl_hint": "Apps keep running in the background — only Windows popups are hidden.",
+        "bl_timer": "Timer:",
+        "bl_apps": "Individual apps:",
+        "bl_apps_empty": "No notifying apps found.",
+        "bl_app_on": "ON",
+        "bl_app_muted": "OFF",
         # Settings
         "set_title": "Application Settings",
         "set_theme": "Theme:",
@@ -5376,7 +7078,120 @@ def ui_t(key: str, lang: str = "ru"):
 
 # ---------- Реестр утилит (правило имён: Быстрый/Fast) ----------
 
+# ---------- Модуль 10: Быстрый чат (Fast Chat) ----------
+
+class FastChatModule(tk.Frame):
+    def __init__(self, parent, app):
+        super().__init__(parent)
+        self.app = app
+
+        self.card = tk.Frame(self, bd=1, relief="solid")
+        self.card.pack(fill="x", padx=8, pady=(8, 6))
+
+        top = tk.Frame(self.card)
+        top.pack(fill="x", padx=8, pady=(6, 4))
+        self.title_lbl = tk.Label(top, text=ui_t("fc_title", app.lang), font=("Segoe UI", 9, "bold"), anchor="w")
+        self.title_lbl.pack(side="left", fill="x", expand=True)
+        self.refresh_btn = tk.Button(top, text="↻", relief="flat", width=3, command=self.refresh_state, cursor="hand2")
+        self.refresh_btn.pack(side="right", padx=(4, 0))
+        self.setup_btn = tk.Button(top, text=ui_t("fc_setup", app.lang), relief="flat", command=self._open_setup, cursor="hand2", font=("Segoe UI", 8))
+        self.setup_btn.pack(side="right")
+
+        self.status_lbl = tk.Label(self.card, text="", font=("Segoe UI", 8), anchor="w", justify="left", wraplength=440)
+        self.status_lbl.pack(fill="x", padx=8, pady=(0, 6))
+
+        form = tk.Frame(self, bd=1, relief="solid")
+        form.pack(fill="both", expand=True, padx=8, pady=(0, 8))
+        self.form_card = form
+
+        acc_row = tk.Frame(form)
+        acc_row.pack(fill="x", padx=8, pady=(8, 4))
+        self.acc_lbl = tk.Label(acc_row, text=ui_t("fc_acc_lbl", app.lang), font=("Segoe UI", 9))
+        self.acc_lbl.pack(side="left")
+        self.acc_var = tk.StringVar(value="1")
+        self.acc_box = ttk.Combobox(acc_row, textvariable=self.acc_var, values=["1", "2"], width=4, state="readonly")
+        self.acc_box.pack(side="left", padx=6)
+
+        self.to_lbl = tk.Label(form, text=ui_t("fc_to_lbl", app.lang), font=("Segoe UI", 9), anchor="w")
+        self.to_lbl.pack(fill="x", padx=8, pady=(2, 2))
+        self.to_var = tk.StringVar()
+        self.to_entry = tk.Entry(form, textvariable=self.to_var, relief="solid", bd=1, font=("Segoe UI", 9))
+        self.to_entry.pack(fill="x", padx=8)
+
+        self.msg_lbl = tk.Label(form, text=ui_t("fc_msg_lbl", app.lang), font=("Segoe UI", 9), anchor="w")
+        self.msg_lbl.pack(fill="x", padx=8, pady=(6, 2))
+        self.msg_text = tk.Text(form, height=4, wrap="word", relief="solid", bd=1, font=("Segoe UI", 9))
+        self.msg_text.pack(fill="both", expand=True, padx=8)
+
+        self.send_btn = tk.Button(form, text=ui_t("fc_send", app.lang), relief="flat", command=self._send, cursor="hand2", font=("Segoe UI", 9, "bold"))
+        self.send_btn.pack(fill="x", padx=8, pady=8)
+
+        self.result_lbl = tk.Label(form, text="", font=("Segoe UI", 8), anchor="w", justify="left", wraplength=440)
+        self.result_lbl.pack(fill="x", padx=8, pady=(0, 6))
+
+        self.refresh_state()
+
+    def _open_setup(self):
+        _ok, msg = open_fastchat_local_setup()
+        self.result_lbl.config(text=msg)
+
+    def _send(self):
+        target = self.to_var.get().strip()
+        body = self.msg_text.get("1.0", "end").strip()
+        ok, msg = send_tg_local_with_confirm(self.app.root, self.acc_var.get(), target, body)
+        self.result_lbl.config(text=msg)
+        if ok:
+            self.msg_text.delete("1.0", "end")
+
+    def refresh_state(self):
+        mod, _err = _load_fastchat_local()
+        lang = self.app.lang
+        if mod is None:
+            self.status_lbl.config(text=ui_t("fc_missing", lang), fg="#B54A4A")
+            return
+        try:
+            a1 = ui_t("fc_on", lang) if mod.get_account_status("1") else ui_t("fc_off", lang)
+            a2 = ui_t("fc_on", lang) if mod.get_account_status("2") else ui_t("fc_off", lang)
+            tel = "OK" if mod.is_telethon_available() else "нет telethon"
+            self.status_lbl.config(text=f"1: {a1}  |  2: {a2}  |  telethon: {tel}", fg=self.app.theme["fg"])
+        except Exception as exc:
+            self.status_lbl.config(text=str(exc), fg="#B54A4A")
+
+    def apply_lang(self, lang):
+        self.title_lbl.config(text=ui_t("fc_title", lang))
+        self.setup_btn.config(text=ui_t("fc_setup", lang))
+        self.acc_lbl.config(text=ui_t("fc_acc_lbl", lang))
+        self.to_lbl.config(text=ui_t("fc_to_lbl", lang))
+        self.msg_lbl.config(text=ui_t("fc_msg_lbl", lang))
+        self.send_btn.config(text=ui_t("fc_send", lang))
+        self.refresh_state()
+
+    def apply_theme(self, t):
+        self.configure(bg=t["bg"])
+        self.card.configure(bg=t["surface"], highlightbackground=t["border"], highlightthickness=0)
+        self.form_card.configure(bg=t["surface"], highlightbackground=t["border"], highlightthickness=0)
+        for w in (self.title_lbl, self.status_lbl, self.acc_lbl, self.to_lbl, self.msg_lbl, self.result_lbl):
+            w.configure(bg=t["surface"], fg=t["fg"])
+        for f in (self.title_lbl.master, self.acc_lbl.master):
+            f.configure(bg=t["surface"])
+        self.refresh_btn.configure(bg=t["surface_alt"], fg=t["fg"])
+        self.setup_btn.configure(bg=t["surface_alt"], fg=t["fg"])
+        self.send_btn.configure(bg=t["accent"], fg="#FFFFFF")
+        self.to_entry.configure(bg=t["bg"], fg=t["fg"], insertbackground=t["fg"])
+        self.msg_text.configure(bg=t["bg"], fg=t["fg"], insertbackground=t["fg"])
+        self.refresh_state()
+
+
 TOOLS_META = [
+    {
+        "id": "fastai",
+        "title": "FastAI",
+        "title_en": "FastAI",
+        "subtitle": "5 чатов · /help · /export",
+        "subtitle_en": "5 chats · /help · /export",
+        "keywords": "ии ai fastai мини быстрый помощник перевод определение объясни команды help export chat",
+        "pinned": True,
+    },
     {
         "id": "translator",
         "title": "Быстрый переводчик",
@@ -5392,14 +7207,6 @@ TOOLS_META = [
         "subtitle": "Fast Clicker · профили и запись",
         "subtitle_en": "Profiles & macro record",
         "keywords": "кликер быстрый clicker макрос комбо клавиши запись профиль fast",
-    },
-    {
-        "id": "fastai",
-        "title": "FastAI",
-        "title_en": "FastAI",
-        "subtitle": "Мини-ИИ · команды /help",
-        "subtitle_en": "Mini-AI · /help commands",
-        "keywords": "ии ai fastai мини быстрый помощник перевод определение объясни команды help",
     },
     {
         "id": "notes",
@@ -5433,6 +7240,31 @@ TOOLS_META = [
         "subtitle_en": "Search & mini-window",
         "keywords": "браузер поиск ссылки сайты browser google yandex youtube fast",
     },
+    {
+        "id": "blocker",
+        "title": "Быстрый блокер",
+        "title_en": "Fast Blocker",
+        "subtitle": "Fast Blocker · тишина и таймер",
+        "subtitle_en": "Mute notifications & timer",
+        "keywords": "блокер уведомления тишина silence mute discord telegram notifications blocker fast",
+    },
+    {
+        "id": "fastchat",
+        "title": "Быстрый чат",
+        "title_en": "Fast Chat",
+        "subtitle": "Fast Chat · Telegram (локально)",
+        "subtitle_en": "Telegram local messaging",
+        "keywords": "чат общение телеграм сообщения send telegram chat fast",
+    },
+
+        {
+        "id": "effects",
+        "title": "Быстрые эффекты",
+        "title_en": "Fast Effects",
+        "subtitle": "Fast Effects · звуки, снег, дождь",
+        "subtitle_en": "Sounds, snow, rain & ripples",
+        "keywords": "эффекты звуки клавиши клик снег дождь круги effects sounds rain snow fast",
+    },
 ]
 
 
@@ -5448,6 +7280,7 @@ class FastFirstApp:
             self.lang = "ru"
 
         self.root = tk.Tk()
+        self.root._fasyfio_app = self
         self.root.title(APP_FULL_NAME)
         self.root.geometry(self.config["window"].get("geometry", "510x380+240+180"))
         self.root.minsize(285, 265)
@@ -5487,6 +7320,9 @@ class FastFirstApp:
             "clipboard": ClipboardModule(self.body, self),
             "media": MediaModule(self.body, self),
             "browser": BrowserModule(self.body, self),
+            "blocker": BlockerModule(self.body, self),
+            "fastchat": FastChatModule(self.body, self),
+            "effects": EffectsModule(self.body, self),
             "settings": SettingsModule(self.body, self),
         }
 
@@ -5571,20 +7407,28 @@ class FastFirstApp:
         self.nav_sep = tk.Frame(self.root, height=1)
         self.nav_sep.pack(side="top", fill="x")
 
-        self.menu_panel = tk.Frame(self.root, padx=10, pady=10)
+        self.menu_panel = tk.Frame(self.root)
+        self.menu_canvas = tk.Canvas(self.menu_panel, highlightthickness=0, bd=0)
+        self.menu_canvas.pack(fill="both", expand=True)
+        self.menu_inner = tk.Frame(self.menu_canvas, padx=10, pady=8)
+        self.menu_win = self.menu_canvas.create_window((0, 0), window=self.menu_inner, anchor="nw")
+        self.menu_canvas.bind("<Configure>", lambda e: self.menu_canvas.itemconfigure(self.menu_win, width=e.width))
+        self.menu_inner.bind("<Configure>", lambda _e: self.menu_canvas.configure(scrollregion=self.menu_canvas.bbox("all")))
         self.body = tk.Frame(self.root)
         self.body.pack(side="top", fill="both", expand=True)
 
     def _refresh_menu_list(self):
-        for child in self.menu_panel.winfo_children():
+        for child in self.menu_inner.winfo_children():
             child.destroy()
 
         t = self.theme
+        self.menu_canvas.configure(bg=t["bg"])
+        self.menu_inner.configure(bg=t["bg"])
         query = self.search_var.get().strip().lower()
 
         if self._search_open and not query:
             tk.Label(
-                self.menu_panel, text=ui_t("search_hint", self.lang),
+                self.menu_inner, text=ui_t("search_hint", self.lang),
                 bg=t["bg"], fg=t["muted"], font=("Segoe UI", 9), pady=18,
             ).pack(fill="x")
             return
@@ -5595,34 +7439,45 @@ class FastFirstApp:
             or query in item["title"].lower()
             or query in item.get("title_en", "").lower()
             or query in item["subtitle"].lower()
+            or query in item.get("subtitle_en", "").lower()
             or query in item["keywords"].lower()
         ]
         if not matches:
             tk.Label(
-                self.menu_panel, text=ui_t("search_empty", self.lang),
+                self.menu_inner, text=ui_t("search_empty", self.lang),
                 bg=t["bg"], fg=t["muted"], font=("Segoe UI", 9), pady=18,
             ).pack(fill="x")
             return
 
         for item in matches:
             is_active = item["id"] == self._current_view
+            is_pinned = bool(item.get("pinned"))
+            card_bg = t["accent_soft"] if is_active else t["surface"]
+            card_border = t["accent"] if is_active else t["border"]
+            parent_frame = self.menu_inner
+            if is_pinned:
+                zone_bg = "#DCE3EA" if self.theme_key == "light" else "#181E26"
+                zone = tk.Frame(self.menu_inner, bg=zone_bg, padx=6, pady=6)
+                zone.pack(fill="x", pady=(0, 6))
+                parent_frame = zone
             row = tk.Frame(
-                self.menu_panel,
-                bg=t["accent_soft"] if is_active else t["surface"],
-                padx=12, pady=9, cursor="hand2",
+                parent_frame,
+                bg=card_bg,
+                padx=11, pady=7, cursor="hand2",
                 highlightthickness=1,
-                highlightbackground=t["accent"] if is_active else t["border"],
+                highlightbackground=card_border,
             )
-            row.pack(fill="x", pady=(0, 6))
+            row.pack(fill="x", pady=(0, 0 if is_pinned else 5))
             m_title = item.get("title_en", item["title"]) if self.lang == "en" else item["title"]
             m_sub = item.get("subtitle_en", item["subtitle"]) if self.lang == "en" else item["subtitle"]
-            title = tk.Label(row, text=m_title, bg=row["bg"], fg=t["fg"], font=("Segoe UI", 10, "bold"), anchor="w", cursor="hand2")
-            title.pack(side="left")
-            sub = tk.Label(row, text=m_sub, bg=row["bg"], fg=t["muted"], font=("Segoe UI", 8), anchor="e", cursor="hand2")
-            sub.pack(side="right")
+            title = tk.Label(row, text=m_title, bg=row["bg"], fg=t["fg"], font=("Segoe UI", 9, "bold"), anchor="w", cursor="hand2")
+            title.pack(fill="x")
+            sub = tk.Label(row, text=m_sub, bg=row["bg"], fg=t["muted"], font=("Segoe UI", 7), anchor="w", cursor="hand2")
+            sub.pack(fill="x")
             tid = item["id"]
             for w in (row, title, sub):
                 w.bind("<Button-1>", lambda _e, tool_id=tid: self.open_view(tool_id))
+        self.menu_canvas.yview_moveto(0)
 
     def toggle_menu(self):
         if self._menu_open and not self._search_open:
@@ -5674,7 +7529,7 @@ class FastFirstApp:
         self.close_overlays()
         if self._current_view is not None:
             self.modules[self._current_view].pack_forget()
-        if view_id in ("translator", "clicker", "fastai", "notes", "clipboard", "media", "browser"):
+        if view_id in ("translator", "clicker", "fastai", "notes", "clipboard", "media", "browser", "blocker", "fastchat"):
             self._previous_tool = view_id
             self.config["window"]["last_tool"] = view_id
 
@@ -5925,6 +7780,12 @@ class FastFirstApp:
             self.modules["translator"].update_layout(compact=(event.width < 495))
 
     def _on_global_mousewheel(self, event):
+        if self._menu_open and event.delta:
+            top_f, bot_f = self.menu_canvas.yview()
+            if (bot_f - top_f) < 0.999:
+                step = -1 if event.delta > 0 else 1
+                self.menu_canvas.yview_scroll(step * 2, "units")
+                return "break"
         mod = self.modules.get(self._current_view)
         if mod and hasattr(mod, "handle_mousewheel"):
             if mod.handle_mousewheel(event):
@@ -5937,6 +7798,8 @@ class FastFirstApp:
         self._hotkey_stop.set()
         if "clicker" in self.modules:
             self.modules["clicker"].stop()
+        if "effects" in self.modules:
+            self.modules["effects"].stop()
         self.root.destroy()
 
     def run(self):
